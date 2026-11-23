@@ -1,0 +1,64 @@
+import { definePlugin } from '@agent-crew/plugin-sdk';
+import {
+  toBaseUrlFromInput, toLineFromIssue, toOrganizationFromSetting, toProjectsFromSetting, toTextFromIssue,
+} from './sentry.mappers.js';
+import { sentryRepository, type SentryRepository } from './sentry.repository.js';
+import { createSentryService } from './sentry.service.js';
+
+const toQueryString = (v: unknown): string | undefined => (v === undefined || v === null || v === '' ? undefined : String(v));
+
+/** The plugin over a repository, so tests can stub Sentry. */
+export const createSentryPlugin = (repo: SentryRepository) => definePlugin({
+  setup(ctx) {
+    const sentry = createSentryService(repo, () => ctx.settings.get());
+
+    ctx.router
+      .get('/status', () => sentry.status())
+      .get('/projects', () => sentry.projects())
+      .get('/issues', (req) => sentry.list({
+        project: toQueryString(req.query.get('project')), q: toQueryString(req.query.get('q')), cursor: toQueryString(req.query.get('cursor')),
+      }))
+      .get('/issue', (req) => sentry.issue(req.query.get('ref')));
+
+    ctx.agentTools.add(
+      {
+        name: 'search_issues',
+        description: 'Search unresolved Sentry issues (production errors). Use it to find errors related to the task. Searches the projects set in the plugin settings unless you pass project. The query uses Sentry search syntax, e.g. "TypeError", "level:fatal" or "release:1.2.3".',
+        input: {
+          query: { type: 'string', description: 'Words or Sentry search filters; empty lists the most recently seen', optional: true },
+          project: { type: 'string', description: 'Project slug to search instead of the configured ones', optional: true },
+        },
+        handler: async (args) => {
+          const r = await sentry.list({ project: toQueryString(args.project), q: toQueryString(args.query) }, true);
+          const lines = r.issues.map(toLineFromIssue);
+          if (r.errors.length) lines.push('', ...r.errors.map((e) => `Could not read ${e.project}: ${e.message}`));
+          if (r.nextCursor || r.truncated) lines.push('', 'There are more results; narrow the query or pass a project.');
+          return lines.length ? lines.join('\n') : 'No unresolved issues found.';
+        },
+      },
+      {
+        name: 'get_issue',
+        description: 'Read one Sentry issue with its latest event: stack trace (most recent call first) and tags. Use it when the task mentions a Sentry issue such as WEB-4K2 or a Sentry link.',
+        input: { ref: { type: 'string', description: 'Issue id, short id like WEB-4K2, or the issue URL' } },
+        handler: async (args) => {
+          const r = await sentry.issue(args.ref);
+          return toTextFromIssue(r.issue, r.event, r.eventError);
+        },
+      },
+    );
+  },
+
+  async validateSettings(values) {
+    toBaseUrlFromInput(values.baseUrl);
+    const organization = toOrganizationFromSetting(values.organization);
+    toProjectsFromSetting(values.defaultProject);
+    const token = String(values.token ?? '').trim();
+    if (!token) return;
+    if (!organization) throw new Error('Sentry: set the organization slug together with the token');
+    try {
+      await repo.json({ baseUrl: toBaseUrlFromInput(values.baseUrl), token }, `/api/0/organizations/${organization}/`);
+    } catch (e) { throw new Error(`Sentry: ${(e as Error).message}`); }
+  },
+});
+
+export default createSentryPlugin(sentryRepository);
