@@ -1,0 +1,54 @@
+import type { PluginAgentTool, PluginContext, PluginDefinition, PluginHandler } from '@agent-crew/plugin-sdk';
+import type { SentryConn, SentryPage, SentryQuery, SentryRepository } from './sentry.repository.js';
+
+type Settings = Record<string, string | number | boolean | undefined>;
+
+/** Runs a plugin's `setup` against a recording context and exposes its routes and agent tools. */
+export function setupPlugin(def: PluginDefinition, settings: Settings = {}) {
+  const routes: Record<string, PluginHandler> = {};
+  const tools: Record<string, PluginAgentTool> = {};
+  const router = {
+    get: (p: string, h: PluginHandler) => { routes[`GET ${p}`] = h; return router; },
+    post: (p: string, h: PluginHandler) => { routes[`POST ${p}`] = h; return router; },
+    put: (p: string, h: PluginHandler) => { routes[`PUT ${p}`] = h; return router; },
+    delete: (p: string, h: PluginHandler) => { routes[`DELETE ${p}`] = h; return router; },
+  };
+  const ctx = {
+    id: 'sentry', router, settings: { get: () => settings }, emit: () => {},
+    log: { info: () => {}, warn: () => {}, error: () => {} },
+    agentTools: { add: (...ts: PluginAgentTool[]) => { for (const t of ts) tools[t.name] = t; } },
+  } as unknown as PluginContext;
+  def.setup(ctx);
+  const call = (route: string, query = '') => routes[route]({ params: {}, query: new URLSearchParams(query), body: {} });
+  return { routes, tools, call };
+}
+
+export type RepoCall = { conn: SentryConn; path: string; query: SentryQuery };
+
+/** A fake Sentry: `answer(path, query)` returns the page (or throws). Records every request. */
+export function fakeRepo(answer: (path: string, query: SentryQuery) => SentryPage | unknown) {
+  const calls: RepoCall[] = [];
+  const repo: SentryRepository = {
+    async json(conn, path, query = {}) {
+      calls.push({ conn, path, query });
+      const r = answer(path, query) as SentryPage;
+      return r && typeof r === 'object' && 'data' in r ? r : { data: r };
+    },
+  };
+  return { repo, calls };
+}
+
+export type Reply = { status?: number; body?: unknown; text?: string; headers?: Record<string, string> };
+export type Call = { method: string; path: string; url: URL; headers: Record<string, string> };
+
+/** Replaces `fetch` with a Sentry stand-in. A path `route` does not answer is a 404. Returns what was requested. */
+export function stubSentry(route: (path: string, url: URL) => Reply | undefined): Call[] {
+  const calls: Call[] = [];
+  globalThis.fetch = (async (input: URL | string, init: RequestInit = {}) => {
+    const url = new URL(String(input));
+    calls.push({ method: String(init.method ?? 'GET'), path: url.pathname, url, headers: init.headers as Record<string, string> });
+    const r = route(url.pathname, url) ?? { status: 404, body: { detail: 'The requested resource does not exist' } };
+    return new Response(r.text ?? JSON.stringify(r.body ?? {}), { status: r.status ?? 200, headers: new Headers(r.headers) });
+  }) as typeof fetch;
+  return calls;
+}

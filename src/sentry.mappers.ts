@@ -1,0 +1,245 @@
+import type { NewTaskDraft } from '@agent-crew/plugin-sdk/web';
+import type { SentryEvent, SentryException, SentryFrame, SentryIssue, SentryProject, SentryRef, SentryTag } from './sentry.types.js';
+
+export const DEFAULT_BASE_URL = 'https://sentry.io';
+const MAX_QUERY = 200;
+const MAX_FRAMES = 60;
+const MAX_CONTEXT_LINE = 300;
+const MAX_TEXT = 40_000;
+const MAX_DRAFT = 12_000;
+const CONTEXT_RADIUS = 2;
+const CONTEXT_FRAMES = 6;
+
+type Raw = Record<string, unknown>;
+const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+const num = (v: unknown): number => {
+  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) ? n : 0;
+};
+const unexpected = (what: string) => new Error(`Unexpected response from Sentry (${what})`);
+
+/** Only web links are ever rendered as links. */
+export const toSafeUrl = (v: unknown): string => (/^https?:\/\//i.test(str(v)) ? str(v) : '');
+
+const SEGMENT = /^[A-Za-z0-9_.-]+$/;
+const isSegment = (s: string) => SEGMENT.test(s) && !/^\.+$/.test(s);
+
+/** A slug (organization or project) or undefined. Slugs end up in request paths, so only safe characters pass. */
+export const toSlugFromInput = (v: unknown): string | undefined => {
+  const s = String(v ?? '').trim();
+  return isSegment(s) ? s : undefined;
+};
+
+export const toOrganizationFromSetting = (v: unknown): string => {
+  const s = String(v ?? '').trim();
+  if (!s) return '';
+  const slug = toSlugFromInput(s);
+  if (!slug) throw new Error(`"${s}" is not an organization slug. Use the slug from your Sentry URL, e.g. acme.`);
+  return slug;
+};
+
+/** "web, api" → ["web", "api"]. Throws on something that is not a slug. */
+export const toProjectsFromSetting = (v: unknown): string[] => {
+  const seen = new Map<string, string>();
+  for (const part of String(v ?? '').split(/[\s,]+/).filter(Boolean)) {
+    const slug = toSlugFromInput(part);
+    if (!slug) throw new Error(`"${part}" is not a project slug. Use project slugs separated by commas.`);
+    if (!seen.has(slug.toLowerCase())) seen.set(slug.toLowerCase(), slug);
+  }
+  return [...seen.values()];
+};
+
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** The base URL without a trailing slash. HTTPS only (HTTP for localhost), no credentials in the URL. */
+export const toBaseUrlFromInput = (v: unknown): string => {
+  const raw = String(v ?? '').trim() || DEFAULT_BASE_URL;
+  const bad = new Error('Sentry base URL must be a https:// address, e.g. https://sentry.io or https://sentry.example.com');
+  let u: URL;
+  try { u = new URL(raw); } catch { throw bad; }
+  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && LOCAL_HOSTS.has(u.hostname))) throw bad;
+  if (u.username || u.password) throw new Error('Sentry base URL must not contain a username or password. Put the token in the token setting.');
+  return `${u.origin}${u.pathname}`.replace(/\/+$/, '');
+};
+
+/** A numeric id, a short id (WEB-4K2) or a link to an issue on this Sentry (also `org.sentry.io` style hosts). */
+export const toRefFromInput = (input: unknown, baseUrl: string): SentryRef => {
+  const s = String(input ?? '').trim();
+  if (/^\d+$/.test(s)) return { kind: 'id', id: s };
+  if (/^https?:\/\//i.test(s)) {
+    let u: URL | undefined;
+    try { u = new URL(s); } catch { /* falls through to the error */ }
+    const base = new URL(baseUrl).hostname.toLowerCase();
+    const host = u?.hostname.toLowerCase() ?? '';
+    if (u && host !== base && !host.endsWith(`.${base}`)) throw new Error(`That link is not on ${base}`);
+    const m = u?.pathname.match(/\/issues\/(\d+)(?:\/|$)/);
+    if (m) return { kind: 'id', id: m[1] };
+  } else if (/^[A-Za-z0-9][A-Za-z0-9_-]*-[A-Za-z0-9]+$/.test(s)) {
+    return { kind: 'short', shortId: s.toUpperCase() };
+  }
+  throw new Error('Enter an issue id, a short id like WEB-4K2, or a link to a Sentry issue');
+};
+
+/** The search words, without control characters, capped. */
+export const toSearchTextFromInput = (v: unknown): string =>
+  // eslint-disable-next-line no-control-regex
+  String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, MAX_QUERY);
+
+export const toCursorFromInput = (v: unknown): string | undefined => {
+  const s = String(v ?? '').trim();
+  if (!s) return undefined;
+  if (!/^[A-Za-z0-9:_-]{1,100}$/.test(s)) throw new Error('Invalid page cursor');
+  return s;
+};
+
+/** The cursor of `rel="next"; results="true"` in Sentry's Link header, or undefined on the last page. */
+export const toNextCursorFromLink = (link: string | null): string | undefined => {
+  for (const part of String(link ?? '').split(/,(?=\s*<)/)) {
+    if (!/rel="next"/.test(part) || !/results="true"/.test(part)) continue;
+    const m = part.match(/cursor="([^"]+)"/);
+    if (m && /^[A-Za-z0-9:_-]{1,100}$/.test(m[1])) return m[1];
+  }
+  return undefined;
+};
+
+const fromRawProjectToProject = (v: unknown): SentryProject => {
+  const r = isRaw(v) ? v : {};
+  const slug = str(r.slug);
+  return { slug, name: str(r.name) || slug };
+};
+
+export const fromRawIssueToIssue = (v: unknown): SentryIssue => {
+  if (!isRaw(v) || !str(v.id)) throw unexpected('issue');
+  return {
+    id: str(v.id),
+    shortId: str(v.shortId) || str(v.id),
+    title: str(v.title) || str(isRaw(v.metadata) ? v.metadata.title : '') || '(no title)',
+    culprit: str(v.culprit),
+    level: str(v.level) || 'error',
+    status: str(v.status),
+    count: num(v.count),
+    userCount: num(v.userCount),
+    firstSeen: str(v.firstSeen),
+    lastSeen: str(v.lastSeen),
+    url: toSafeUrl(v.permalink),
+    project: fromRawProjectToProject(v.project),
+  };
+};
+
+export const fromRawListToIssues = (v: unknown): SentryIssue[] => {
+  if (!Array.isArray(v)) throw unexpected('issue list');
+  return v.map(fromRawIssueToIssue);
+};
+
+export const fromRawListToProjects = (v: unknown): SentryProject[] => {
+  if (!Array.isArray(v)) throw unexpected('project list');
+  return v.map(fromRawProjectToProject).filter((p) => p.slug);
+};
+
+const fromRawFrameToFrame = (v: unknown): SentryFrame => {
+  const r = isRaw(v) ? v : {};
+  const line = num(r.lineNo);
+  const column = num(r.colNo);
+  const context = (Array.isArray(r.context) ? r.context : []).flatMap((c): SentryFrame['context'] =>
+    Array.isArray(c) && typeof c[0] === 'number' && typeof c[1] === 'string' ? [{ line: c[0], text: c[1].slice(0, MAX_CONTEXT_LINE) }] : []);
+  return {
+    filename: str(r.filename) || str(r.absPath) || str(r.module) || '(unknown file)',
+    function: str(r.function),
+    ...(line > 0 ? { line } : {}),
+    ...(column > 0 ? { column } : {}),
+    inApp: r.inApp === true,
+    context,
+  };
+};
+
+const fromRawExceptionToException = (v: unknown): SentryException => {
+  const r = isRaw(v) ? v : {};
+  const frames = isRaw(r.stacktrace) && Array.isArray(r.stacktrace.frames) ? r.stacktrace.frames : [];
+  return { type: str(r.type) || 'Error', value: str(r.value), frames: frames.slice(-MAX_FRAMES).map(fromRawFrameToFrame) };
+};
+
+export const fromRawEventToEvent = (v: unknown): SentryEvent => {
+  if (!isRaw(v)) throw unexpected('event');
+  const entries = Array.isArray(v.entries) ? v.entries : [];
+  const exceptions = entries.flatMap((e): SentryException[] => {
+    if (!isRaw(e) || e.type !== 'exception' || !isRaw(e.data) || !Array.isArray(e.data.values)) return [];
+    return e.data.values.map(fromRawExceptionToException);
+  });
+  const tags = (Array.isArray(v.tags) ? v.tags : []).flatMap((t): SentryTag[] =>
+    isRaw(t) && str(t.key) ? [{ key: str(t.key), value: str(t.value) }] : []);
+  return {
+    eventId: str(v.eventID) || str(v.id),
+    dateCreated: str(v.dateCreated),
+    title: str(v.title),
+    message: str(v.message),
+    platform: str(v.platform),
+    exceptions,
+    tags,
+  };
+};
+
+const cut = (s: string, max: number, note: string) => (s.length > max ? `${s.slice(0, max)}\n… ${note}` : s);
+
+/** "1.2k" style numbers for the tab. */
+export const toCompactCount = (n: number): string => {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}m`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
+  return String(n);
+};
+
+/** `file:line:col in function`. */
+export const toLocationFromFrame = (f: SentryFrame): string =>
+  `${f.filename}${f.line ? `:${f.line}${f.column ? `:${f.column}` : ''}` : ''}${f.function ? ` in ${f.function}` : ''}`;
+
+const toLinesFromException = (e: SentryException, withContext: boolean): string[] => {
+  const lines = [`${e.type}${e.value ? `: ${e.value}` : ''}`];
+  let shown = 0;
+  // Innermost call first, like Sentry's own view.
+  for (const f of [...e.frames].reverse()) {
+    lines.push(`  at ${toLocationFromFrame(f)}${f.inApp ? ' [in app]' : ''}`);
+    if (withContext && f.inApp && f.line && shown < CONTEXT_FRAMES) {
+      const near = f.context.filter((c) => Math.abs(c.line - f.line!) <= CONTEXT_RADIUS);
+      for (const c of near) lines.push(`    ${c.line === f.line ? '>' : ' '} ${c.line} | ${c.text}`);
+      if (near.length) shown++;
+    }
+  }
+  return lines;
+};
+
+const toHeaderFromIssue = (i: SentryIssue): string[] => [
+  `Sentry issue ${i.shortId}: ${i.title}`,
+  `Project: ${i.project.slug || 'unknown'} · level: ${i.level}${i.status ? ` · status: ${i.status}` : ''} · ${toCompactCount(i.count)} events · ${toCompactCount(i.userCount)} users`,
+  `First seen ${i.firstSeen || 'unknown'} · last seen ${i.lastSeen || 'unknown'}`,
+  ...(i.culprit ? [`Culprit: ${i.culprit}`] : []),
+  ...(i.url ? [`Link: ${i.url}`] : []),
+];
+
+/** The issue and its latest event as plain text. `note` says why the event is missing. Event data is untrusted text. */
+export const toTextFromIssue = (i: SentryIssue, event?: SentryEvent, note?: string, max = MAX_TEXT): string => {
+  const out = toHeaderFromIssue(i);
+  if (!event) {
+    out.push('', note ? `Latest event could not be loaded: ${note}` : 'No event is available for this issue.');
+  } else {
+    out.push('', `Latest event ${event.eventId || ''}${event.dateCreated ? ` (${event.dateCreated})` : ''}${event.platform ? ` · platform: ${event.platform}` : ''}`);
+    if (event.exceptions.length) {
+      out.push('Stack trace (most recent call first; chained exceptions oldest first):');
+      for (const e of event.exceptions) out.push('', ...toLinesFromException(e, true));
+    } else {
+      out.push(event.message || event.title ? `Message: ${event.message || event.title}` : 'The event has no stack trace.');
+    }
+    if (event.tags.length) out.push('', `Tags: ${event.tags.map((t) => `${t.key}=${t.value}`).join(', ')}`);
+  }
+  return cut(out.join('\n'), max, 'cut');
+};
+
+/** One line per issue, for the agent's search tool. */
+export const toLineFromIssue = (i: SentryIssue): string =>
+  `${i.shortId} [${i.level}] ${i.title} · ${i.project.slug} · ${toCompactCount(i.count)} events, ${toCompactCount(i.userCount)} users · last seen ${i.lastSeen}${i.url ? `\n  ${i.url}` : ''} (id ${i.id})`;
+
+/** What New Task is filled with. */
+export const toDraftFromIssue = (i: SentryIssue, event?: SentryEvent, note?: string): NewTaskDraft => ({
+  title: `${i.shortId}: ${i.title}`.slice(0, 200),
+  problem: `Investigate and fix this production error from Sentry.\n\n${toTextFromIssue(i, event, note, MAX_DRAFT)}`,
+  link: { label: i.shortId, url: i.url || undefined },
+});
