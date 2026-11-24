@@ -1,9 +1,10 @@
 import {
   fromRawEventToEvent, fromRawIssueToIssue, fromRawListToIssues, fromRawListToProjects, toBaseUrlFromInput, toCursorFromInput,
-  toOrganizationFromSetting, toProjectsFromSetting, toRefFromInput, toSearchTextFromInput, toSlugFromInput,
+  toEnvironmentFromInput, toOrganizationFromSetting, toPeriodFromInput, toProjectsFromSetting, toRefFromInput, toRepoMapFromSetting,
+  toSearchTextFromInput, toSkillMapFromSetting, toSlugFromInput, toSortFromInput,
 } from './sentry.mappers.js';
 import type { SentryConn, SentryRepository } from './sentry.repository.js';
-import type { SentryIssue, SentryIssueResult, SentryListResult, SentryProjectsResult, SentryStatus } from './sentry.types.js';
+import type { SentryEnvironmentsResult, SentryIssue, SentryIssueResult, SentryListResult, SentryProjectsResult, SentryStatus } from './sentry.types.js';
 
 const NO_TOKEN = 'Set your Sentry auth token in Settings → Plugins → Sentry.';
 const NO_ORG = 'Set your Sentry organization slug in Settings → Plugins → Sentry.';
@@ -15,7 +16,15 @@ const MAX_READ_PROJECTS = 20;
 const PROJECT_CONCURRENCY = 4;
 
 type Settings = Record<string, string | number | boolean | undefined>;
-export type ListOptions = { project?: string; q?: string; cursor?: string };
+type Filters = { q: string; period: string; sort: string; environment?: string };
+export type ListOptions = { project?: string; q?: string; cursor?: string; environment?: string; period?: string; sort?: string };
+
+const SORTERS: Record<string, (a: SentryIssue, b: SentryIssue) => number> = {
+  date: (a, b) => b.lastSeen.localeCompare(a.lastSeen),
+  freq: (a, b) => b.count - a.count,
+  user: (a, b) => b.userCount - a.userCount,
+  new: (a, b) => b.firstSeen.localeCompare(a.firstSeen),
+};
 
 /** Runs `fn` over `items` with at most `limit` in flight; results keep the input order. */
 async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
@@ -50,33 +59,65 @@ export function createSentryService(repo: SentryRepository, getSettings: () => S
     return { projects: all.slice(0, MAX_PROJECTS), truncated: !!cursor || all.length > MAX_PROJECTS };
   };
 
-  const listOne = async (c: SentryConn & { org: string }, project: string, q: string, cursor?: string) => {
-    const query = `is:unresolved${q ? ` ${q}` : ''}`;
-    const res = await repo.json(c, `/api/0/projects/${c.org}/${project}/issues/`, { query, limit: PAGE_SIZE, ...(cursor ? { cursor } : {}) });
-    return { issues: fromRawListToIssues(res.data), next: res.nextCursor };
+  const listOne = async (c: SentryConn & { org: string }, project: string, f: Filters, cursor?: string, limit = PAGE_SIZE) => {
+    const res = await repo.json(c, `/api/0/projects/${c.org}/${project}/issues/`, {
+      query: `is:unresolved${f.q ? ` ${f.q}` : ''}`, limit, statsPeriod: f.period, sort: f.sort,
+      ...(f.environment ? { environment: f.environment } : {}), ...(cursor ? { cursor } : {}),
+    });
+    return { issues: fromRawListToIssues(res.data), next: res.nextCursor, hits: res.hits };
   };
+  const toFilters = (o: ListOptions): Filters => ({
+    q: toSearchTextFromInput(o.q), period: toPeriodFromInput(o.period), sort: toSortFromInput(o.sort), environment: toEnvironmentFromInput(o.environment),
+  });
 
   return {
     /** Never throws: a problem with the setup is reported in `error` so the tab can explain it. */
     status(): SentryStatus {
       let projects: string[] = [];
       let organization = '';
+      let baseUrl = '';
+      let repos: Record<string, string> = {};
+      let skills: Record<string, string> = {};
       try {
         organization = toOrganizationFromSetting(getSettings().organization);
         projects = configuredProjects();
-        toBaseUrlFromInput(getSettings().baseUrl);
+        baseUrl = toBaseUrlFromInput(getSettings().baseUrl);
+        repos = toRepoMapFromSetting(getSettings().projectRepos);
+        skills = toSkillMapFromSetting(getSettings().projectSkills);
       } catch (e) { return { configured: false, error: (e as Error).message, organization, projects: [] }; }
-      if (!String(getSettings().token ?? '').trim()) return { configured: false, error: NO_TOKEN, organization, projects };
-      if (!organization) return { configured: false, error: NO_ORG, organization, projects };
-      return { configured: true, organization, projects };
+      if (!String(getSettings().token ?? '').trim()) return { configured: false, error: NO_TOKEN, organization, projects, baseUrl };
+      if (!organization) return { configured: false, error: NO_ORG, organization, projects, baseUrl };
+      return { configured: true, organization, projects, baseUrl, repos, skills };
     },
 
-    /** The projects to filter by: the configured ones, or the organization's. */
-    async projects(): Promise<SentryProjectsResult> {
+    /**
+     * The projects to show: the configured ones, or the organization's, each with its unresolved count for the same
+     * filters as the list. A count that cannot be read is left out; it never fails the call.
+     */
+    async projects(o: ListOptions = {}): Promise<SentryProjectsResult> {
       const c = conn();
       const configured = configuredProjects();
-      if (configured.length) return { projects: configured.map((slug) => ({ slug, name: slug })), truncated: false };
-      return orgProjects(c);
+      const f = toFilters(o);
+      let found: SentryProjectsResult;
+      if (configured.length) {
+        // The organization list adds names and platforms; without it the slugs still work.
+        const org = await orgProjects(c).catch(() => ({ projects: [], truncated: false }));
+        found = {
+          projects: configured.map((slug) => org.projects.find((p) => p.slug.toLowerCase() === slug.toLowerCase()) ?? { slug, name: slug }),
+          truncated: false,
+        };
+      } else found = await orgProjects(c);
+      const counted = await mapLimit(found.projects.slice(0, MAX_READ_PROJECTS), PROJECT_CONCURRENCY, async (p) => {
+        try { return { ...p, unresolved: (await listOne(c, p.slug, f, undefined, 1)).hits }; } catch { return p; }
+      });
+      return { projects: [...counted, ...found.projects.slice(MAX_READ_PROJECTS)], truncated: found.truncated };
+    },
+
+    /** The environments of the organization, for the filter. */
+    async environments(): Promise<SentryEnvironmentsResult> {
+      const res = await repo.json(conn(), `/api/0/organizations/${conn().org}/environments/`);
+      const names = Array.isArray(res.data) ? res.data.flatMap((e): string[] => (e && typeof e === 'object' && typeof (e as { name?: unknown }).name === 'string' ? [(e as { name: string }).name] : [])) : [];
+      return { environments: [...new Set(names)].sort() };
     },
 
     /**
@@ -87,7 +128,7 @@ export function createSentryService(repo: SentryRepository, getSettings: () => S
     async list(o: ListOptions = {}, anyProject = false): Promise<SentryListResult> {
       const c = conn();
       const configured = configuredProjects();
-      const q = toSearchTextFromInput(o.q);
+      const f = toFilters(o);
       const cursor = toCursorFromInput(o.cursor);
       let targets = configured;
       let cut = false;
@@ -101,26 +142,34 @@ export function createSentryService(repo: SentryRepository, getSettings: () => S
         const all = (await orgProjects(c)).projects.map((p) => p.slug);
         cut = all.length > MAX_READ_PROJECTS;
         targets = all.slice(0, MAX_READ_PROJECTS);
-        if (!targets.length) return { issues: [], errors: [], truncated: false };
+        if (!targets.length) return { issues: [], errors: [], truncated: false, hits: {}, cursors: {} };
       }
       if (targets.length === 1) {
-        const r = await listOne(c, targets[0], q, cursor);
-        return { issues: r.issues, errors: [], nextCursor: r.next, truncated: false };
+        const r = await listOne(c, targets[0], f, cursor);
+        return {
+          issues: r.issues, errors: [], nextCursor: r.next, truncated: false,
+          hits: r.hits === undefined ? {} : { [targets[0]]: r.hits }, cursors: r.next ? { [targets[0]]: r.next } : {},
+        };
       }
       const results = await mapLimit(targets, PROJECT_CONCURRENCY, async (p) => {
-        try { return { project: p, error: undefined as string | undefined, ...(await listOne(c, p, q)) }; } catch (e) { return { project: p, issues: [] as SentryIssue[], next: undefined, error: (e as Error).message }; }
+        try { return { project: p, error: undefined as string | undefined, ...(await listOne(c, p, f)) }; } catch (e) { return { project: p, issues: [] as SentryIssue[], next: undefined, hits: undefined, error: (e as Error).message }; }
       });
       const issues: SentryIssue[] = [];
       const errors: { project: string; message: string }[] = [];
+      const hits: Record<string, number> = {};
+      const cursors: Record<string, string> = {};
       let more = cut;
       for (const r of results) {
-        if (r.error !== undefined) errors.push({ project: r.project, message: r.error });
-        else { issues.push(...r.issues); more ||= !!r.next; }
+        if (r.error !== undefined) { errors.push({ project: r.project, message: r.error }); continue; }
+        issues.push(...r.issues);
+        more ||= !!r.next;
+        if (r.hits !== undefined) hits[r.project] = r.hits;
+        if (r.next) cursors[r.project] = r.next;
       }
       // The same failure for every project (a rejected token) is one problem, not many.
       if (errors.length && errors.length === results.length) throw new Error(errors[0].message);
-      issues.sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
-      return { issues, errors, truncated: more };
+      issues.sort(SORTERS[f.sort] ?? SORTERS.date);
+      return { issues, errors, truncated: more, hits, cursors };
     },
 
     /** The issue with its latest event. A failure to load the event is reported without losing the issue. */

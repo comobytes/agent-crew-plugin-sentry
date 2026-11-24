@@ -1,8 +1,17 @@
 import { useEffect, useState } from 'react';
 import { AutoComplete, Button, Flex, Tag, Typography } from 'antd';
+import styled from 'styled-components';
 import type { NewTaskProps } from '@agent-crew/plugin-sdk/web';
 import { toDraftFromIssue } from './sentry.mappers';
 import type { SentryIssueResult, SentryListResult, SentryStatus } from './sentry.types';
+
+const Block = styled.div`
+  margin-bottom: 12px;
+`;
+const Fill = styled.div`
+  flex: 1;
+  .ant-select { width: 100%; }
+`;
 
 /** Start a task from a Sentry issue: pick a recent one, or paste an id, a short id like WEB-4K2 or its link. */
 export const SentryNewTask = ({ ctx, open, linked, onPick, onClear }: NewTaskProps) => {
@@ -36,29 +45,47 @@ export const SentryNewTask = ({ ctx, open, linked, onPick, onClear }: NewTaskPro
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
 
+  const handleClear = () => { setNote(null); onClear(); };
+
   if (!status) return null;
   if (!status.configured) return <Typography.Paragraph type="secondary">Sentry: {status.error ?? 'not set up'}</Typography.Paragraph>;
   if (linked) return (
-    <Flex vertical style={{ marginBottom: 12 }}>
-      <Flex gap={8} align="center">
+    <Block>
+      <Flex
+        gap={8}
+        align="center"
+      >
         <Typography.Text type="secondary">Linked to Sentry issue</Typography.Text>
-        <Tag closable onClose={() => { setNote(null); onClear(); }}>{linked}</Tag>
+        <Tag
+          closable
+          onClose={handleClear}
+        >{linked}</Tag>
       </Flex>
       {note && <Typography.Text type="secondary">{note}</Typography.Text>}
-    </Flex>
+    </Block>
   );
   return (
-    <div style={{ marginBottom: 12 }}>
+    <Block>
       <Flex gap={8}>
-        <AutoComplete
-          style={{ flex: 1 }} value={text} onChange={setText} onSelect={(v: string) => void load(v)} disabled={busy} popupMatchSelectWidth
-          options={list.map((i) => ({ value: i.id, label: `${i.shortId} · ${i.title} (${i.level}, ${i.count} events)` }))}
-          placeholder="Start from a Sentry issue: pick one or paste WEB-4K2 / its link"
-          filterOption={(input, o) => String(o?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-        />
-        <Button loading={busy} disabled={!text.trim()} onClick={() => void load(text.trim())}>Load</Button>
+        <Fill>
+          <AutoComplete
+            value={text}
+            onChange={setText}
+            onSelect={(v: string) => void load(v)}
+            disabled={busy}
+            popupMatchSelectWidth
+            options={list.map((i) => ({ value: i.id, label: `${i.shortId} · ${i.title} (${i.level}, ${i.count} events)` }))}
+            placeholder="Start from a Sentry issue: pick one or paste WEB-4K2 / its link"
+            filterOption={(input, o) => String(o?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+          />
+        </Fill>
+        <Button
+          loading={busy}
+          disabled={!text.trim()}
+          onClick={() => void load(text.trim())}
+        >Load</Button>
       </Flex>
       {error && <Typography.Text type="secondary">{error}</Typography.Text>}
-    </div>
+    </Block>
   );
 };
