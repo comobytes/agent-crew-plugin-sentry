@@ -15,7 +15,7 @@ An [Agent Crew](https://github.com/bedux/agent-crew) plugin for Sentry: pull unr
 |---------|---------|
 | Sentry base URL | Default `https://sentry.io`. Self-hosted: your host. Regional SaaS: `https://de.sentry.io` or `https://us.sentry.io`. HTTPS only (HTTP is allowed for localhost). |
 | Organization slug | The slug in your Sentry URL. Required. |
-| Auth token | Secret. Needs the `event:read`, `project:read` and `org:read` scopes. Checked when saved. Stays on the server; the browser only learns whether it is set. |
+| Auth token | Secret. Needs the `event:read`, `project:read` and `org:read` scopes. Checked when saved. Declared as the plugin's sign-in method, so the Integrations page shows it and **test** reads the organization and its projects with it. Stays on the server; the browser only learns whether it is set. |
 | Default project | Optional project slug, comma-separated for several. Empty: every project of the organization. |
 
 ## Errors

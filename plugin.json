@@ -8,6 +8,9 @@
   "tab": { "title": "Sentry", "icon": "bug" },
   "readOnly": true,
   "setup": "Create an auth token at Sentry → Settings → Developer Settings → Custom Integrations (or User Auth Tokens) with the event:read, project:read and org:read scopes. The token is stored on this machine and never sent to the browser.",
+  "auth": [
+    { "kind": "key", "setting": "token", "scopes": ["event:read", "project:read", "org:read"], "where": "https://sentry.io/settings/account/api/auth-tokens/" }
+  ],
   "settings": [
     { "key": "baseUrl", "label": "Sentry base URL", "type": "string", "default": "https://sentry.io", "description": "Self-hosted Sentry: https://sentry.example.com. Regional SaaS: https://de.sentry.io or https://us.sentry.io." },
     { "key": "organization", "label": "Organization slug", "type": "string", "description": "The slug in your Sentry URL, e.g. acme for https://sentry.io/organizations/acme/." },

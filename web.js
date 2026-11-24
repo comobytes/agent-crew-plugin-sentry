@@ -1,13 +1,13 @@
 // plugin-sdk/web.ts
 var defineWebPlugin = (definition) => definition;
 
-// ../../.agent-crew/worktrees/sentry-20261123-821b58/src/SentryNewTask.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryNewTask.tsx
 const __shared_react_0 = globalThis.__AGENT_CREW__.shared["react"];
 const { useEffect, useState } = __shared_react_0;
 const __shared_antd_1 = globalThis.__AGENT_CREW__.shared["antd"];
 const { AutoComplete, Button, Flex, Tag, Typography } = __shared_antd_1;
 
-// ../../.agent-crew/worktrees/sentry-20261123-821b58/src/sentry.mappers.ts
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.mappers.ts
 var MAX_TEXT = 4e4;
 var MAX_DRAFT = 12e3;
 var CONTEXT_RADIUS = 2;
@@ -64,7 +64,7 @@ ${toTextFromIssue(i, event, note, MAX_DRAFT)}`,
   link: { label: i.shortId, url: i.url || void 0 }
 });
 
-// ../../.agent-crew/worktrees/sentry-20261123-821b58/src/SentryNewTask.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryNewTask.tsx
 const __shared_react_jsx_runtime_2 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { jsx, jsxs } = __shared_react_jsx_runtime_2;
 var SentryNewTask = ({ ctx, open, linked, onPick, onClear }) => {
@@ -139,13 +139,13 @@ var SentryNewTask = ({ ctx, open, linked, onPick, onClear }) => {
   ] });
 };
 
-// ../../.agent-crew/worktrees/sentry-20261123-821b58/src/SentryTab.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryTab.tsx
 const __shared_react_3 = globalThis.__AGENT_CREW__.shared["react"];
 const { useCallback, useEffect: useEffect3, useRef, useState: useState3 } = __shared_react_3;
 const __shared_antd_4 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Alert: Alert2, Button: Button3, Card, Drawer, Flex: Flex3, Input, List, Select, Typography: Typography4 } = __shared_antd_4;
 
-// ../../.agent-crew/worktrees/sentry-20261123-821b58/src/SentryBits.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryBits.tsx
 const __shared_antd_5 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Tag: Tag2, Typography: Typography2 } = __shared_antd_5;
 const __shared_react_jsx_runtime_6 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
@@ -169,7 +169,7 @@ var IssueCounts = ({ issue }) => /* @__PURE__ */ jsxs2(Typography2.Text, { type:
   timeAgo(issue.lastSeen)
 ] });
 
-// ../../.agent-crew/worktrees/sentry-20261123-821b58/src/SentryDetail.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryDetail.tsx
 const __shared_react_7 = globalThis.__AGENT_CREW__.shared["react"];
 const { useEffect: useEffect2, useState: useState2 } = __shared_react_7;
 const __shared_antd_8 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -260,7 +260,7 @@ var SentryDetail = ({ ctx, issueId }) => {
   ] });
 };
 
-// ../../.agent-crew/worktrees/sentry-20261123-821b58/src/SentryTab.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryTab.tsx
 const __shared_react_jsx_runtime_10 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { jsx: jsx4, jsxs: jsxs4 } = __shared_react_jsx_runtime_10;
 var SentryTab = ({ ctx }) => {
@@ -374,7 +374,7 @@ var SentryTab = ({ ctx }) => {
   ] });
 };
 
-// ../../.agent-crew/worktrees/sentry-20261123-821b58/src/web.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/web.tsx
 var web_default = defineWebPlugin({ Tab: SentryTab, NewTask: SentryNewTask });
 export {
   web_default as default
