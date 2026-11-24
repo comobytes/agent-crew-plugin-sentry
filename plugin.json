@@ -1,20 +1,56 @@
 {
   "id": "sentry",
   "name": "Sentry",
-  "version": "1.0.0",
-  "description": "Browse unresolved Sentry issues, see the latest event with its stack trace and tags, start a task from an issue, and let agents look up errors. Read-only: it never resolves, assigns or comments.",
+  "version": "1.1.0",
+  "description": "Browse unresolved Sentry errors per project, see the latest event, and start a task or run a skill from any error. Read-only: it never resolves, assigns or comments.",
   "server": "server.mjs",
   "web": "web.js",
-  "tab": { "title": "Sentry", "icon": "bug" },
+  "tab": {
+    "title": "Sentry",
+    "icon": "bug"
+  },
   "readOnly": true,
   "setup": "Create an auth token at Sentry → Settings → Developer Settings → Custom Integrations (or User Auth Tokens) with the event:read, project:read and org:read scopes. The token is stored on this machine and never sent to the browser.",
   "auth": [
     { "kind": "key", "setting": "token", "scopes": ["event:read", "project:read", "org:read"], "where": "https://sentry.io/settings/account/api/auth-tokens/" }
   ],
   "settings": [
-    { "key": "baseUrl", "label": "Sentry base URL", "type": "string", "default": "https://sentry.io", "description": "Self-hosted Sentry: https://sentry.example.com. Regional SaaS: https://de.sentry.io or https://us.sentry.io." },
-    { "key": "organization", "label": "Organization slug", "type": "string", "description": "The slug in your Sentry URL, e.g. acme for https://sentry.io/organizations/acme/." },
-    { "key": "token", "label": "Auth token", "type": "secret", "description": "Needs the event:read, project:read and org:read scopes. Stored on this machine and never sent to the browser." },
-    { "key": "defaultProject", "label": "Default project", "type": "string", "description": "Optional project slug. Comma-separated for several. Empty: every project of the organization." }
+    {
+      "key": "baseUrl",
+      "label": "Sentry base URL",
+      "type": "string",
+      "default": "https://sentry.io",
+      "description": "Self-hosted Sentry: https://sentry.example.com. Regional SaaS: https://de.sentry.io or https://us.sentry.io."
+    },
+    {
+      "key": "organization",
+      "label": "Organization slug",
+      "type": "string",
+      "description": "The slug in your Sentry URL, e.g. acme for https://sentry.io/organizations/acme/."
+    },
+    {
+      "key": "token",
+      "label": "Auth token",
+      "type": "secret",
+      "description": "Needs the event:read, project:read and org:read scopes. Stored on this machine and never sent to the browser."
+    },
+    {
+      "key": "defaultProject",
+      "label": "Default project",
+      "type": "string",
+      "description": "Optional project slug. Comma-separated for several. Empty: every project of the organization."
+    },
+    {
+      "key": "projectRepos",
+      "label": "Project → repository",
+      "type": "string",
+      "description": "Where tasks and skills for each project run: web=/Users/me/web, api=/Users/me/api (absolute paths)."
+    },
+    {
+      "key": "projectSkills",
+      "label": "Default skill per project",
+      "type": "string",
+      "description": "Optional. The skill the ▶ button runs for a project: web=sentry-issue-triage, api=sentry-issue-triage."
+    }
   ]
 }

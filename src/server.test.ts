@@ -23,25 +23,72 @@ const setup = (settings: Record<string, string> = SETTINGS, a: (p: string, q: Re
 
 test('registers the read routes and nothing that writes', () => {
   const { routes, tools } = setup();
-  assert.deepEqual(Object.keys(routes).sort(), ['GET /issue', 'GET /issues', 'GET /projects', 'GET /status']);
+  assert.deepEqual(Object.keys(routes).sort(), ['GET /environments', 'GET /issue', 'GET /issues', 'GET /projects', 'GET /runs', 'GET /status']);
   assert.deepEqual(Object.keys(tools).sort(), ['get_issue', 'search_issues']);
 });
 
 test('/status explains what is missing and never carries the token', async () => {
-  assert.deepEqual(await setup({}).call('GET /status'), { configured: false, error: 'Set your Sentry auth token in Settings → Plugins → Sentry.', organization: '', projects: [] });
+  assert.deepEqual(await setup({}).call('GET /status'), { configured: false, error: 'Set your Sentry auth token in Settings → Plugins → Sentry.', organization: '', projects: [], baseUrl: 'https://sentry.io' });
   assert.match(String(((await setup({ token: TOKEN }).call('GET /status')) as { error: string }).error), /organization slug/);
   assert.match(String(((await setup({ ...SETTINGS, baseUrl: 'ftp://x' }).call('GET /status')) as { error: string }).error), /https/);
   const ok = await setup({ ...SETTINGS, defaultProject: 'web, api' }).call('GET /status');
-  assert.deepEqual(ok, { configured: true, organization: 'acme', projects: ['web', 'api'] });
+  assert.deepEqual(ok, { configured: true, organization: 'acme', projects: ['web', 'api'], baseUrl: 'https://sentry.io', repos: {}, skills: {} });
+  const mapped = await setup({ ...SETTINGS, projectRepos: 'Web=/Users/me/web', projectSkills: 'web=sentry-issue-triage' }).call('GET /status') as { repos: unknown; skills: unknown };
+  assert.deepEqual([mapped.repos, mapped.skills], [{ web: '/Users/me/web' }, { web: 'sentry-issue-triage' }]);
   assert.ok(!JSON.stringify(ok).includes(TOKEN));
 });
 
-test('/projects lists the configured projects without a request, else the organization projects', async () => {
-  const a = setup({ ...SETTINGS, defaultProject: 'web' });
-  assert.deepEqual(await a.call('GET /projects'), { projects: [{ slug: 'web', name: 'web' }], truncated: false });
-  assert.equal(a.calls.length, 0);
-  const b = setup();
-  assert.deepEqual(await b.call('GET /projects'), { projects: [{ slug: 'api', name: 'API' }, { slug: 'web', name: 'Web' }], truncated: false });
+test('/projects adds the unresolved count of each project for the same filters', async () => {
+  const withHits = (path: string, q: Record<string, string | number>): unknown => {
+    if (path === '/api/0/projects/acme/web/issues/') return { data: [], hits: 12 };
+    if (path === '/api/0/projects/acme/api/issues/') throw new Error('boom');
+    return answer(path, q);
+  };
+  const a = setup({ ...SETTINGS, defaultProject: 'web' }, withHits);
+  assert.deepEqual(await a.call('GET /projects', 'environment=production&period=7d'), { projects: [{ slug: 'web', name: 'Web', unresolved: 12 }], truncated: false });
+  const last = a.calls.at(-1)!;
+  assert.deepEqual([last.query.limit, last.query.environment, last.query.statsPeriod], [1, 'production', '7d']);
+  // A count that cannot be read never fails the list.
+  const b = setup(SETTINGS, withHits);
+  assert.deepEqual(await b.call('GET /projects'), { projects: [{ slug: 'api', name: 'API' }, { slug: 'web', name: 'Web', unresolved: 12 }], truncated: false });
+});
+
+test('/environments lists the organization environments once each', async () => {
+  const { call } = setup(SETTINGS, (path) => (path === '/api/0/organizations/acme/environments/' ? [{ name: 'staging' }, { name: 'production' }, { name: 'staging' }, 7] : answer(path, {})));
+  assert.deepEqual(await call('GET /environments'), { environments: ['production', 'staging'] });
+});
+
+test('/issues passes environment, period and sort, and reports hits and cursors per project', async () => {
+  const { call, calls } = setup(SETTINGS, (path, q) => (path === '/api/0/projects/acme/web/issues/'
+    ? { data: [rawIssue(1), rawIssue(2)], nextCursor: '0:25:0', hits: 40 } : answer(path, q)));
+  const out = await call('GET /issues', 'q=boom&environment=production&period=7d&sort=freq') as { issues: { shortId: string }[]; hits: Record<string, number>; cursors: Record<string, string> };
+  const web = calls.find((c) => c.path.includes('/web/'))!;
+  assert.deepEqual([web.query.environment, web.query.statsPeriod, web.query.sort, web.query.query], ['production', '7d', 'freq', 'is:unresolved boom']);
+  assert.deepEqual([out.hits, out.cursors], [{ web: 40 }, { web: '0:25:0' }]);
+  // freq sort: WEB-4 (api) has 400 events, WEB-2 200, WEB-1 100.
+  assert.deepEqual(out.issues.map((i) => i.shortId), ['WEB-4', 'WEB-2', 'WEB-1']);
+  const odd = await call('GET /issues', 'period=forever&sort=nope') as unknown;
+  assert.ok(odd);
+  assert.equal(calls.at(-1)!.query.statsPeriod, '24h');
+  await assert.rejects(async () => call('GET /issues', 'environment=a%26b'), /not an environment/);
+});
+
+test('/runs maps runs to rows by link label: running beats done, failed runs do not block a new start', async () => {
+  const run = (id: string, status: string, label: string, prUrl?: string) => ({ id, title: id, status, prUrl, links: [{ label }] });
+  const { call } = setupPlugin(createSentryPlugin(fakeRepo(answer).repo), SETTINGS, [
+    run('r1', 'done', 'WEB-1', 'https://github.com/o/r/pull/1'), run('r2', 'running', 'WEB-1'), run('r3', 'failed', 'WEB-2'), run('r4', 'awaiting_approval', 'triage:web'),
+  ]);
+  const out = await call('GET /runs') as { runs: Record<string, { id: string; state: string }> };
+  assert.deepEqual(Object.keys(out.runs).sort(), ['WEB-1', 'triage:web']);
+  assert.deepEqual([out.runs['WEB-1'].id, out.runs['WEB-1'].state, out.runs['triage:web'].state], ['r2', 'running', 'running']);
+});
+
+test('validateSettings refuses a repository that is not an absolute path and a bad skill name', async () => {
+  const plugin = createSentryPlugin(fakeRepo(answer).repo);
+  await assert.rejects(async () => plugin.validateSettings!({ projectRepos: 'web=src/web' }), /absolute path/);
+  await assert.rejects(async () => plugin.validateSettings!({ projectSkills: 'web=bad skill!' }), /not a skill name/);
+  await assert.rejects(async () => plugin.validateSettings!({ projectRepos: 'nonsense' }), /project → repository pair/);
+  await plugin.validateSettings!({ projectRepos: 'web=/a/b, api=~/api', projectSkills: 'web=sentry-issue-triage' });
 });
 
 test('/issues of one project asks for unresolved issues with the token and returns the next cursor', async () => {

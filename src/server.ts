@@ -1,9 +1,14 @@
 import { definePlugin } from '@agent-crew/plugin-sdk';
 import {
-  toBaseUrlFromInput, toLineFromIssue, toOrganizationFromSetting, toProjectsFromSetting, toTextFromIssue,
+  fromRunsToRunStates, toBaseUrlFromInput, toLineFromIssue, toOrganizationFromSetting, toProjectsFromSetting, toRepoMapFromSetting,
+  toSkillMapFromSetting, toTextFromIssue,
 } from './sentry.mappers.js';
 import { sentryRepository, type SentryRepository } from './sentry.repository.js';
 import { createSentryService } from './sentry.service.js';
+
+const toFilters = (q: URLSearchParams) => ({
+  q: toQueryString(q.get('q')), environment: toQueryString(q.get('environment')), period: toQueryString(q.get('period')), sort: toQueryString(q.get('sort')),
+});
 
 const toQueryString = (v: unknown): string | undefined => (v === undefined || v === null || v === '' ? undefined : String(v));
 
@@ -17,11 +22,17 @@ export const createSentryPlugin = (repo: SentryRepository) => {
 
     ctx.router
       .get('/status', () => sentry.status())
-      .get('/projects', () => sentry.projects())
+      .get('/projects', (req) => sentry.projects(toFilters(req.query)))
+      .get('/environments', () => sentry.environments())
       .get('/issues', (req) => sentry.list({
-        project: toQueryString(req.query.get('project')), q: toQueryString(req.query.get('q')), cursor: toQueryString(req.query.get('cursor')),
+        project: toQueryString(req.query.get('project')), cursor: toQueryString(req.query.get('cursor')), ...toFilters(req.query),
       }))
-      .get('/issue', (req) => sentry.issue(req.query.get('ref')));
+      .get('/issue', (req) => sentry.issue(req.query.get('ref')))
+      // What was started from each issue (by the link label), so a row shows running / done and nothing starts twice.
+      .get('/runs', () => ({ runs: fromRunsToRunStates(ctx.runs.list()) }));
+
+    // Tell the open tab when a run changes, so rows update without polling.
+    const stopWatching = ctx.runs.onStatus(() => ctx.emit('runs-changed'));
 
     ctx.agentTools.add(
       {
@@ -49,6 +60,7 @@ export const createSentryPlugin = (repo: SentryRepository) => {
         },
       },
     );
+    return stopWatching;
   },
 
   /** The one method is the auth token: read the organization (org:read) and its projects (project:read). */
@@ -78,6 +90,8 @@ export const createSentryPlugin = (repo: SentryRepository) => {
     toBaseUrlFromInput(values.baseUrl);
     const organization = toOrganizationFromSetting(values.organization);
     toProjectsFromSetting(values.defaultProject);
+    toRepoMapFromSetting(values.projectRepos);
+    toSkillMapFromSetting(values.projectSkills);
     const token = String(values.token ?? '').trim();
     if (!token) return;
     if (!organization) throw new Error('Sentry: set the organization slug together with the token');

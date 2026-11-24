@@ -1,10 +1,11 @@
 {
   "name": "agent-crew-plugin-sentry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Agent Crew plugin: read-only Sentry issues, stack traces and agent tools.",
   "scripts": {
+    "lint": "\"${AGENT_CREW_DIR:-$HOME/Desktop/agent-crew}/tools/lint/node_modules/.bin/eslint\" -c eslint.config.mjs src",
     "test": "\"${AGENT_CREW_DIR:-$HOME/Desktop/agent-crew}/node_modules/.bin/tsx\" --tsconfig tsconfig.test.json --test \"src/**/*.test.ts\"",
     "typecheck": "\"${AGENT_CREW_DIR:-$HOME/Desktop/agent-crew}/node_modules/.bin/tsc\" --noEmit -p tsconfig.json"
   }

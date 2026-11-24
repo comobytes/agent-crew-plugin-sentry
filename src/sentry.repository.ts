@@ -2,7 +2,7 @@ import { toNextCursorFromLink } from './sentry.mappers.js';
 
 export type SentryConn = { baseUrl: string; token: string };
 export type SentryQuery = Record<string, string | number>;
-export type SentryPage = { data: unknown; nextCursor?: string };
+export type SentryPage = { data: unknown; nextCursor?: string; /** Total matches, from the `X-Hits` header. */ hits?: number };
 
 export type SentryRepository = {
   /** GET a JSON endpoint. `nextCursor` comes from the Link header, if there is a next page. */
@@ -15,6 +15,7 @@ const SEG = '[A-Za-z0-9_.-]+';
 const ALLOWED = [
   new RegExp(`^/api/0/organizations/${SEG}/$`),
   new RegExp(`^/api/0/organizations/${SEG}/projects/$`),
+  new RegExp(`^/api/0/organizations/${SEG}/environments/$`),
   new RegExp(`^/api/0/organizations/${SEG}/shortids/[A-Za-z0-9_-]+/$`),
   new RegExp(`^/api/0/projects/${SEG}/${SEG}/issues/$`),
   /^\/api\/0\/issues\/\d+\/$/,
@@ -64,6 +65,7 @@ export const sentryRepository: SentryRepository = {
     const res = await get(conn, path, query);
     let data: unknown;
     try { data = await res.json(); } catch { throw new Error('Unexpected response from Sentry (not JSON). Is the base URL right?'); }
-    return { data, nextCursor: toNextCursorFromLink(res.headers.get('link')) };
+    const hits = Number(res.headers.get('x-hits'));
+    return { data, nextCursor: toNextCursorFromLink(res.headers.get('link')), ...(Number.isFinite(hits) && res.headers.has('x-hits') ? { hits } : {}) };
   },
 };
