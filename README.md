@@ -30,7 +30,7 @@ The "use this skill as the default for <project>" box is kept in this browser (a
 |---------|---------|
 | Sentry base URL | Default `https://sentry.io`. Self-hosted: your host. Regional SaaS: `https://de.sentry.io` or `https://us.sentry.io`. HTTPS only (HTTP is allowed for localhost). |
 | Organization slug | The slug in your Sentry URL. Required. |
-| Auth token | Secret. Needs the `event:read`, `project:read` and `org:read` scopes. Checked when saved. Stays on the server; the browser only learns whether it is set. |
+| Auth token | Secret. Needs the `event:read`, `project:read` and `org:read` scopes. Checked when saved. Declared as the plugin's sign-in method, so the Integrations page shows it and **test** reads the organization and its projects with it. Stays on the server; the browser only learns whether it is set. |
 | Default project | Optional project slug, comma-separated for several. Empty: every project of the organization. |
 | Project → repository | Where tasks and skills run: `web=/Users/me/web, api=/Users/me/api` (absolute paths). A project with no entry asks for a repo in the skill confirm step. |
 | Default skill per project | Optional: `web=sentry-issue-triage`. What ▶ runs for that project, and what **triage project** runs (default `sentry-daily-triage`). |

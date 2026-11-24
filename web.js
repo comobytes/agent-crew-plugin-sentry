@@ -1,7 +1,7 @@
 // plugin-sdk/web.ts
 var defineWebPlugin = (definition) => definition;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryNewTask.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryNewTask.tsx
 const __shared_react_0 = globalThis.__AGENT_CREW__.shared["react"];
 const { useEffect, useState } = __shared_react_0;
 const __shared_antd_1 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -9,7 +9,7 @@ const { AutoComplete, Button, Flex, Tag, Typography } = __shared_antd_1;
 const __shared_styled_components_2 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled = __shared_styled_components_2.default ?? __shared_styled_components_2;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/sentry.mappers.ts
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.mappers.ts
 var MAX_TEXT = 4e4;
 var MAX_DRAFT = 12e3;
 var CONTEXT_RADIUS = 2;
@@ -76,7 +76,7 @@ ${issues.map((i) => toHeaderFromIssue(i).join("\n")).join("\n\n")}`.slice(0, MAX
   ...repoPath ? { repoPath } : {}
 });
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryNewTask.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryNewTask.tsx
 const __shared_react_jsx_runtime_3 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { jsx, jsxs } = __shared_react_jsx_runtime_3;
 var Block = styled.div`
@@ -180,7 +180,7 @@ var SentryNewTask = ({ ctx, open, linked, onPick, onClear }) => {
   ] });
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryTab.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryTab.tsx
 const __shared_react_4 = globalThis.__AGENT_CREW__.shared["react"];
 const { useCallback, useEffect: useEffect4, useMemo, useRef, useState: useState5 } = __shared_react_4;
 const __shared_antd_5 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -188,11 +188,11 @@ const { Alert: Alert3, Button: Button6, Drawer, Input: Input3, Segmented, Select
 const __shared_styled_components_6 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled10 = __shared_styled_components_6.default ?? __shared_styled_components_6;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryBits.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryBits.tsx
 const __shared_styled_components_7 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled2 = __shared_styled_components_7.default ?? __shared_styled_components_7;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/sentry.view.ts
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.view.ts
 var LEVELS = ["fatal", "error", "warning", "info"];
 var DEFAULT_LEVELS = ["fatal", "error", "warning"];
 var PERIOD_OPTIONS = ["1h", "24h", "7d", "14d"];
@@ -236,7 +236,7 @@ var toSparkPoints = (values, w, h) => {
 };
 var toRepoForProject = (repos, slug) => repos?.[slug.toLowerCase()];
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryBits.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryBits.tsx
 const __shared_react_jsx_runtime_8 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { Fragment, jsx: jsx2, jsxs: jsxs2 } = __shared_react_jsx_runtime_8;
 var LEVEL_COLOR = { fatal: "magenta", error: "red", warning: "orange", info: "blue" };
@@ -323,7 +323,7 @@ var IssueFlags = ({ issue }) => /* @__PURE__ */ jsxs2(Fragment, { children: [
   issue.escalating && /* @__PURE__ */ jsx2(Chip, { children: "escalating" })
 ] });
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryDetail.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryDetail.tsx
 const __shared_react_9 = globalThis.__AGENT_CREW__.shared["react"];
 const { Fragment: Fragment2, useEffect: useEffect2, useState: useState3 } = __shared_react_9;
 const __shared_antd_10 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -331,7 +331,7 @@ const { Alert, Button: Button2, Skeleton, Tabs } = __shared_antd_10;
 const __shared_styled_components_11 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled4 = __shared_styled_components_11.default ?? __shared_styled_components_11;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentrySkillMenu.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentrySkillMenu.tsx
 const __shared_react_12 = globalThis.__AGENT_CREW__.shared["react"];
 const { useState: useState2 } = __shared_react_12;
 const __shared_antd_13 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -447,7 +447,7 @@ var SkillDropdown = ({ skills, enabled, onPick, children }) => {
   );
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryDetail.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryDetail.tsx
 const __shared_react_jsx_runtime_16 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { Fragment: Fragment3, jsx: jsx4, jsxs: jsxs4 } = __shared_react_jsx_runtime_16;
 var Stack = styled4.div`
@@ -697,13 +697,13 @@ var SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }) => {
   ] });
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryGroup.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryGroup.tsx
 const __shared_antd_17 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Button: Button3, Tooltip: Tooltip2 } = __shared_antd_17;
 const __shared_styled_components_18 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled6 = __shared_styled_components_18.default ?? __shared_styled_components_18;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentrySidebar.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentrySidebar.tsx
 const __shared_antd_19 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Checkbox, Select } = __shared_antd_19;
 const __shared_styled_components_20 = globalThis.__AGENT_CREW__.shared["styled-components"];
@@ -829,7 +829,7 @@ var SentrySidebar = ({ projects, project, levels, issues, environment, environme
   ] });
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryGroup.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryGroup.tsx
 const __shared_react_jsx_runtime_22 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { jsx: jsx6, jsxs: jsxs6 } = __shared_react_jsx_runtime_22;
 var Section = styled6.section`
@@ -928,7 +928,7 @@ var SentryGroup = ({ group, environment, hits, open, hidden, loadingMore, triage
   ) })
 ] });
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryRow.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryRow.tsx
 const __shared_antd_23 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Button: Button4, Checkbox: Checkbox2, Tooltip: Tooltip3 } = __shared_antd_23;
 const __shared_styled_components_24 = globalThis.__AGENT_CREW__.shared["styled-components"];
@@ -1141,7 +1141,7 @@ var SentryRow = ({ ctx, issue, selected, checked, run, skills, defaultSkill, bus
   );
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentrySkillConfirm.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentrySkillConfirm.tsx
 const __shared_react_26 = globalThis.__AGENT_CREW__.shared["react"];
 const { useEffect: useEffect3, useState: useState4 } = __shared_react_26;
 const __shared_antd_27 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -1258,7 +1258,7 @@ var SkillConfirm = ({ skill, summary, arg, repo, defaultFor, onCancel, onRun }) 
   );
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryStates.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryStates.tsx
 const __shared_antd_30 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Alert: Alert2, Button: Button5, Skeleton: Skeleton2 } = __shared_antd_30;
 const __shared_styled_components_31 = globalThis.__AGENT_CREW__.shared["styled-components"];
@@ -1373,13 +1373,13 @@ var EmptyState = ({ project, period, seenIn7d, onSevenDays, onAllProjects }) => 
   ] })
 ] });
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/sentry.host.ts
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.host.ts
 var FALLBACK_SKILLS = [
   { name: "sentry-issue-triage", description: "Investigate one Sentry issue" },
   { name: "sentry-daily-triage", description: "Triage the unresolved issues of a project" }
 ];
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/sentry.prefs.ts
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.prefs.ts
 var KEY = "agent-crew.sentry.defaultSkill.";
 var readDefaultSkill = (project) => {
   try {
@@ -1395,7 +1395,7 @@ var writeDefaultSkill = (project, skill) => {
   }
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/SentryTab.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryTab.tsx
 const __shared_react_jsx_runtime_33 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { jsx: jsx10, jsxs: jsxs10 } = __shared_react_jsx_runtime_33;
 var MORE_ROWS = 20;
@@ -1915,7 +1915,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
   ] });
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-455d14/src/web.tsx
+// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/web.tsx
 var web_default = defineWebPlugin({ Tab: SentryTab, NewTask: SentryNewTask });
 export {
   web_default as default

@@ -11,6 +11,9 @@
   },
   "readOnly": true,
   "setup": "Create an auth token at Sentry → Settings → Developer Settings → Custom Integrations (or User Auth Tokens) with the event:read, project:read and org:read scopes. The token is stored on this machine and never sent to the browser.",
+  "auth": [
+    { "kind": "key", "setting": "token", "scopes": ["event:read", "project:read", "org:read"], "where": "https://sentry.io/settings/account/api/auth-tokens/" }
+  ],
   "settings": [
     {
       "key": "baseUrl",

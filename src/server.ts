@@ -13,8 +13,11 @@ const toFilters = (q: URLSearchParams) => ({
 const toQueryString = (v: unknown): string | undefined => (v === undefined || v === null || v === '' ? undefined : String(v));
 
 /** The plugin over a repository, so tests can stub Sentry. */
-export const createSentryPlugin = (repo: SentryRepository) => definePlugin({
+export const createSentryPlugin = (repo: SentryRepository) => {
+  let getSettings: () => Record<string, string | number | boolean | undefined> = () => ({});
+  return definePlugin({
   setup(ctx) {
+    getSettings = () => ctx.settings.get();
     const sentry = createSentryService(repo, () => ctx.settings.get());
 
     ctx.router
@@ -60,6 +63,29 @@ export const createSentryPlugin = (repo: SentryRepository) => definePlugin({
     return stopWatching;
   },
 
+  /** The one method is the auth token: read the organization (org:read) and its projects (project:read). */
+  async checkAuth() {
+    const values = getSettings();
+    const token = String(values.token ?? '').trim();
+    if (!token) return { state: 'off', title: 'No auth token set', detail: 'Create a token with the event:read, project:read and org:read scopes and set it in Settings → Plugins → Sentry.', reason: 'not-set' };
+    let baseUrl: string;
+    let organization: string | undefined;
+    try { baseUrl = toBaseUrlFromInput(values.baseUrl); organization = toOrganizationFromSetting(values.organization); } catch (e) {
+      return { state: 'error', title: (e as Error).message, reason: 'not-configured' };
+    }
+    const host = new URL(baseUrl).host;
+    if (!organization) return { state: 'warn', title: 'Organization slug missing', detail: 'Set the organization slug in Settings → Plugins → Sentry to test the token.', host, reason: 'not-configured' };
+    try {
+      await repo.json({ baseUrl, token }, `/api/0/organizations/${organization}/`);
+      await repo.json({ baseUrl, token }, `/api/0/organizations/${organization}/projects/`);
+    } catch (e) {
+      const message = (e as Error).message;
+      const rejected = /rejected the token|not allowed to read/.test(message);
+      return { state: 'error', title: /not allowed/.test(message) ? 'The token is missing a scope' : rejected ? 'Sentry rejected the token' : 'Sentry could not be reached', detail: message, host, reason: rejected ? 'rejected' : 'error' };
+    }
+    return { state: 'ok', title: `Token accepted for ${organization}`, host, reason: 'ok' };
+  },
+
   async validateSettings(values) {
     toBaseUrlFromInput(values.baseUrl);
     const organization = toOrganizationFromSetting(values.organization);
@@ -73,6 +99,7 @@ export const createSentryPlugin = (repo: SentryRepository) => definePlugin({
       await repo.json({ baseUrl: toBaseUrlFromInput(values.baseUrl), token }, `/api/0/organizations/${organization}/`);
     } catch (e) { throw new Error(`Sentry: ${(e as Error).message}`); }
   },
-});
+  });
+};
 
 export default createSentryPlugin(sentryRepository);

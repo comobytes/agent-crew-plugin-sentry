@@ -201,3 +201,29 @@ test('validateSettings checks the organization with the token, and refuses bad v
   const bad = createSentryPlugin(fakeRepo(() => { throw new Error('Sentry rejected the token'); }).repo);
   await assert.rejects(async () => bad.validateSettings!({ token: TOKEN, organization: 'acme' }), /^Error: Sentry: Sentry rejected the token/);
 });
+
+test('plugin.json declares the token as the only auth method', async () => {
+  const { readFileSync } = await import('node:fs');
+  const m = JSON.parse(readFileSync(new URL('../plugin.json', import.meta.url), 'utf8')) as { auth: { kind: string; setting: string; scopes: string[] }[]; settings: { key: string; type: string }[] };
+  assert.deepEqual(m.auth.map((a) => [a.kind, a.setting, a.scopes.join()]), [['key', 'token', 'event:read,project:read,org:read']]);
+  assert.equal(m.settings.find((s) => s.key === 'token')?.type, 'secret');
+});
+
+test('checkAuth reads the organization and projects with the token and names the problem', async () => {
+  const fake = fakeRepo(() => ({}));
+  const plugin = createSentryPlugin(fake.repo);
+  setupPlugin(plugin, SETTINGS);
+  assert.equal((await plugin.checkAuth?.({ kind: 'key' }))?.state, 'ok');
+  assert.deepEqual(fake.calls.map((c) => c.path), ['/api/0/organizations/acme/', '/api/0/organizations/acme/projects/']);
+  setupPlugin(plugin, { organization: 'acme' });
+  assert.equal((await plugin.checkAuth?.({ kind: 'key' }))?.reason, 'not-set');
+  setupPlugin(plugin, { token: TOKEN });
+  assert.equal((await plugin.checkAuth?.({ kind: 'key' }))?.reason, 'not-configured');
+  const denied = createSentryPlugin(fakeRepo(() => { throw new Error('The token is not allowed to read this. It needs the event:read scopes.'); }).repo);
+  setupPlugin(denied, SETTINGS);
+  const r = await denied.checkAuth?.({ kind: 'key' });
+  assert.deepEqual([r?.reason, r?.title], ['rejected', 'The token is missing a scope']);
+  const down = createSentryPlugin(fakeRepo(() => { throw new Error('Could not reach Sentry'); }).repo);
+  setupPlugin(down, SETTINGS);
+  assert.equal((await down.checkAuth?.({ kind: 'key' }))?.reason, 'error');
+});
