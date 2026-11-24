@@ -4,7 +4,7 @@ import type { SentryConn, SentryPage, SentryQuery, SentryRepository } from './se
 type Settings = Record<string, string | number | boolean | undefined>;
 
 /** Runs a plugin's `setup` against a recording context and exposes its routes and agent tools. */
-export function setupPlugin(def: PluginDefinition, settings: Settings = {}) {
+export function setupPlugin(def: PluginDefinition, settings: Settings = {}, runs: unknown[] = []) {
   const routes: Record<string, PluginHandler> = {};
   const tools: Record<string, PluginAgentTool> = {};
   const router = {
@@ -15,6 +15,7 @@ export function setupPlugin(def: PluginDefinition, settings: Settings = {}) {
   };
   const ctx = {
     id: 'sentry', router, settings: { get: () => settings }, emit: () => {},
+    runs: { list: () => runs, get: () => undefined, start: () => undefined, onStatus: () => () => {} },
     log: { info: () => {}, warn: () => {}, error: () => {} },
     agentTools: { add: (...ts: PluginAgentTool[]) => { for (const t of ts) tools[t.name] = t; } },
   } as unknown as PluginContext;

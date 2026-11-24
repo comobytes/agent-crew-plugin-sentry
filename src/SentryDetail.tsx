@@ -1,98 +1,240 @@
-import { useEffect, useState } from 'react';
-import { Alert, Button, Checkbox, Descriptions, Flex, Skeleton, Typography, theme } from 'antd';
-import type { NewTaskDraft, WebPluginContext } from '@agent-crew/plugin-sdk/web';
-import { IssueCounts, LevelTag, timeAgo } from './SentryBits';
-import { toDraftFromIssue, toLocationFromFrame } from './sentry.mappers';
-import type { SentryException, SentryFrame, SentryIssueResult } from './sentry.types';
+import { Fragment, useEffect, useState } from 'react';
+import { Alert, Button, Skeleton, Tabs } from 'antd';
+import styled from 'styled-components';
+import { IssueFlags, LevelTag, timeAgo } from './SentryBits';
+import { SkillDropdown } from './SentrySkillMenu';
+import type { SentryCtx, SkillInfo } from './sentry.host';
+import { toLocationFromFrame } from './sentry.mappers';
+import type { SentryCrumb, SentryEvent, SentryException, SentryFrame, SentryIssue, SentryIssueResult } from './sentry.types';
 
-/** Hosts that can open New Task from a tab offer `ctx.newTask`; older ones do not. */
-type CtxWithNewTask = WebPluginContext & { newTask?: (draft: NewTaskDraft) => void };
+const Stack = styled.div`
+  display: grid;
+  gap: 12px;
+`;
+const Line = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+`;
+const Heading = styled.h4`
+  margin: 0;
+  word-break: break-word;
+`;
+const Muted = styled.span`
+  color: ${({ theme }) => theme.token.colorTextSecondary};
+  word-break: break-word;
+`;
+const FrameBox = styled.div<{ $inApp: boolean }>`
+  padding-left: 8px;
+  border-left: 3px solid ${({ $inApp, theme }) => ($inApp ? theme.token.colorPrimary : theme.token.colorBorder)};
+`;
+const Code = styled.pre`
+  margin: 4px 0 0;
+  padding: 8px;
+  overflow-x: auto;
+  border-radius: ${({ theme }) => theme.token.borderRadius}px;
+  background: ${({ theme }) => theme.token.colorFillQuaternary};
+  font-size: 12px;
+`;
+const CodeLine = styled.div<{ $hit: boolean }>`
+  background: ${({ $hit, theme }) => ($hit ? theme.token.colorErrorBg : 'transparent')};
+  font-weight: ${({ $hit }) => ($hit ? 600 : 400)};
+`;
+const Table = styled.dl`
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+  dd { margin: 0; word-break: break-word; }
+  dt { color: ${({ theme }) => theme.token.colorTextSecondary}; }
+`;
 
-const Frame = ({ frame }: { frame: SentryFrame }) => {
-  const { token } = theme.useToken();
-  return (
-    <div style={{ borderLeft: `3px solid ${frame.inApp ? token.colorPrimary : token.colorBorder}`, paddingLeft: 8 }}>
-      <Typography.Text code style={{ wordBreak: 'break-all' }}>{toLocationFromFrame(frame)}</Typography.Text>
-      {frame.inApp && <Typography.Text type="secondary" style={{ marginLeft: 6, fontSize: 12 }}>in app</Typography.Text>}
-      {!!frame.context.length && (
-        <pre style={{ margin: '4px 0 0', padding: 8, overflowX: 'auto', fontSize: 12, background: token.colorFillQuaternary, borderRadius: token.borderRadius }}>
-          {frame.context.map((c) => (
-            <div key={c.line} style={c.line === frame.line ? { background: token.colorErrorBg, fontWeight: 600 } : undefined}>
-              {String(c.line).padStart(5)}  {c.text}
-            </div>
-          ))}
-        </pre>
-      )}
-    </div>
-  );
-};
+type FrameViewProps = { frame: SentryFrame };
 
-const Exception = ({ exception, all }: { exception: SentryException; all: boolean }) => {
-  // Innermost call first, like Sentry. Without "all frames", framework code is hidden unless nothing is in the app.
+const FrameView = ({ frame }: FrameViewProps) => (
+  <FrameBox $inApp={frame.inApp}>
+    <code>{toLocationFromFrame(frame)}</code>
+    {!!frame.context.length && (
+      <Code>
+        {frame.context.map((c) => (
+          <CodeLine
+            key={c.line}
+            $hit={c.line === frame.line}
+          >{String(c.line).padStart(5)}  {c.text}</CodeLine>
+))}
+      </Code>
+    )}
+  </FrameBox>
+);
+
+type ExceptionProps = { exception: SentryException };
+
+/** Innermost call first, in-app frames only until asked for the framework ones. */
+const ExceptionView = ({ exception }: ExceptionProps) => {
+  const [all, setAll] = useState(false);
   const ordered = [...exception.frames].reverse();
-  const anyInApp = ordered.some((f) => f.inApp);
-  const shown = all || !anyInApp ? ordered : ordered.filter((f) => f.inApp);
+  const shown = all || !ordered.some((f) => f.inApp) ? ordered : ordered.filter((f) => f.inApp);
+  const hidden = ordered.length - shown.length;
   return (
-    <Flex vertical gap={8}>
-      <Typography.Text strong style={{ wordBreak: 'break-word' }}>{exception.type}{exception.value ? `: ${exception.value}` : ''}</Typography.Text>
-      {shown.map((f, n) => <Frame key={`${n}:${toLocationFromFrame(f)}`} frame={f} />)}
-      {shown.length < ordered.length && <Typography.Text type="secondary">{ordered.length - shown.length} framework frames hidden</Typography.Text>}
-      {!ordered.length && <Typography.Text type="secondary">No stack frames</Typography.Text>}
-    </Flex>
+    <Stack>
+      <strong>{exception.type}{exception.value ? `: ${exception.value}` : ''}</strong>
+      {shown.map((f, n) => (
+        <FrameView
+          key={`${n}:${toLocationFromFrame(f)}`}
+          frame={f}
+        />
+))}
+      {hidden > 0 && <Button
+        type="link"
+        size="small"
+        onClick={() => setAll(true)}
+                     >+ {hidden} framework frames hidden</Button>}
+      {!ordered.length && <Muted>No stack frames</Muted>}
+    </Stack>
   );
 };
 
-/** One issue with its latest event: stack trace and tags. */
-export const SentryDetail = ({ ctx, issueId }: { ctx: WebPluginContext; issueId: string }) => {
+type CrumbViewProps = { crumb: SentryCrumb };
+
+const CrumbView = ({ crumb }: CrumbViewProps) => (
+  <div>
+    <Muted>{timeAgo(crumb.timestamp)} · {crumb.category || 'event'}{crumb.level !== 'info' ? ` · ${crumb.level}` : ''}</Muted>
+    {crumb.message && <div>{crumb.message}</div>}
+  </div>
+);
+
+const TAG_ORDER = ['release', 'environment', 'browser', 'url'];
+
+/** release, environment, browser, url and handled first, then the rest. */
+const toTagRows = (event: SentryEvent): [string, string][] => {
+  const handled = event.exceptions.find((x) => x.handled !== undefined)?.handled;
+  const rows = [...event.tags].sort((a, b) => (TAG_ORDER.indexOf(a.key) + 1 || 99) - (TAG_ORDER.indexOf(b.key) + 1 || 99)).map((t): [string, string] => [t.key, t.value]);
+  return handled === undefined ? rows : [...rows, ['handled', handled ? 'yes' : 'no']];
+};
+
+type EventTabsProps = { event: SentryEvent };
+
+const EventTabs = ({ event }: EventTabsProps) => (
+  <Tabs
+    size="small"
+    items={[
+      {
+        key: 'stack',
+        label: 'stack',
+        children: event.exceptions.length
+          ? <Stack>{event.exceptions.map((x, n) => (
+            <ExceptionView
+              key={n}
+              exception={x}
+            />
+))}</Stack>
+          : <Muted>{event.message || event.title || 'The event has no stack trace.'}</Muted>,
+      },
+      {
+        key: 'breadcrumbs',
+        label: `breadcrumbs${event.breadcrumbs.length ? ` (${event.breadcrumbs.length})` : ''}`,
+        children: event.breadcrumbs.length ? <Stack>{event.breadcrumbs.map((c, n) => (
+          <CrumbView
+            key={n}
+            crumb={c}
+          />
+))}</Stack> : <Muted>No breadcrumbs.</Muted>,
+      },
+      {
+        key: 'tags',
+        label: 'tags',
+        children: toTagRows(event).length ? <Table>{toTagRows(event).map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}</Table> : <Muted>No tags.</Muted>,
+      },
+    ]}
+  />
+);
+
+export type SentryDetailProps = {
+  ctx: SentryCtx;
+  issue: SentryIssue;
+  skills: SkillInfo[];
+  onTask: (issue: SentryIssue, event?: SentryEvent, note?: string) => void;
+  onSkill: (skill: string, issue: SentryIssue) => void;
+};
+
+/** The selected error: summary, actions and its latest event (stack, breadcrumbs, tags). */
+export const SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }: SentryDetailProps) => {
   const [result, setResult] = useState<SentryIssueResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [all, setAll] = useState(false);
 
   useEffect(() => {
     let live = true;
     setResult(null);
     setError(null);
-    ctx.api<SentryIssueResult>(`/issue?ref=${encodeURIComponent(issueId)}`)
+    ctx.api<SentryIssueResult>(`/issue?ref=${encodeURIComponent(listed.id)}`)
       .then((r) => { if (live) setResult(r); })
       .catch((e: Error) => { if (live) setError(e.message); });
     return () => { live = false; };
-  }, [ctx, issueId]);
+  }, [ctx, listed.id]);
 
-  if (error) return <Alert type="error" showIcon message={error} />;
-  if (!result) return <Skeleton active />;
-  const { issue, event, eventError } = result;
-  const startTask = (ctx as CtxWithNewTask).newTask;
+  const issue = { ...listed, ...(result?.issue ?? {}), stats: listed.stats, statsKey: listed.statsKey };
+  const event = result?.event;
+  const [type, ...rest] = issue.title.split(': ');
   return (
-    <Flex vertical gap={16}>
-      <Flex vertical gap={6}>
-        <Flex gap={8} align="center" wrap>
-          <LevelTag level={issue.level} />
-          <Typography.Text type="secondary">{issue.shortId} · {issue.project.slug}</Typography.Text>
-        </Flex>
-        <Typography.Title level={5} style={{ margin: 0, wordBreak: 'break-word' }}>{issue.title}</Typography.Title>
-        {issue.culprit && <Typography.Text type="secondary" style={{ wordBreak: 'break-word' }}>{issue.culprit}</Typography.Text>}
-        <IssueCounts issue={issue} />
-        <Flex gap={8} wrap>
-          {issue.url && <Button size="small" href={issue.url} target="_blank" rel="noreferrer">Open in Sentry</Button>}
-          {startTask && <Button size="small" type="primary" onClick={() => startTask(toDraftFromIssue(issue, event, eventError))}>Start task</Button>}
-        </Flex>
-      </Flex>
-
-      {eventError && <Alert type="warning" showIcon message="The latest event could not be loaded" description={eventError} />}
+    <Stack>
+      <Line>
+        <LevelTag level={issue.level} />
+        <Muted>{issue.shortId}</Muted>
+        <IssueFlags issue={issue} />
+      </Line>
+      <Heading>{type}</Heading>
+      {!!rest.length && <Muted>{rest.join(': ')}</Muted>}
+      {issue.culprit && <Muted>{issue.culprit}</Muted>}
+      <Muted>
+        {issue.count.toLocaleString()} events · {issue.userCount.toLocaleString()} users · first {timeAgo(issue.firstSeen)} · last {timeAgo(issue.lastSeen)}
+      </Muted>
+      <Line>
+        <Button
+          type="primary"
+          size="small"
+          disabled={!ctx.newTask || (!result && !error)}
+          onClick={() => onTask(issue, event, result?.eventError ?? error ?? undefined)}
+        >
+          start task
+        </Button>
+        <SkillDropdown
+          skills={skills}
+          enabled={!!ctx.runSkill}
+          onPick={(s) => onSkill(s, issue)}
+        >
+          {({ disabled }) => (
+            <Button
+              size="small"
+              disabled={disabled}
+            >run skill ▾</Button>
+)}
+        </SkillDropdown>
+        {issue.url && <Button
+          size="small"
+          href={issue.url}
+          target="_blank"
+          rel="noreferrer"
+                      >open in Sentry ↗</Button>}
+      </Line>
+      {error && <Alert
+        type="error"
+        showIcon
+        message={error}
+                />}
+      {result?.eventError && <Alert
+        type="warning"
+        showIcon
+        message="The latest event could not be loaded"
+        description={result.eventError}
+                             />}
+      {!result && !error && <Skeleton active />}
       {event && (
-        <Flex vertical gap={12}>
-          <Flex justify="space-between" align="center" wrap gap={8}>
-            <Typography.Text strong>Latest event · {timeAgo(event.dateCreated)}{event.platform ? ` · ${event.platform}` : ''}</Typography.Text>
-            <Checkbox checked={all} onChange={(e) => setAll(e.target.checked)}>Show all frames</Checkbox>
-          </Flex>
-          {event.exceptions.length
-            ? event.exceptions.map((x, n) => <Exception key={n} exception={x} all={all} />)
-            : <Typography.Text type="secondary">{event.message || event.title || 'The event has no stack trace.'}</Typography.Text>}
-          {!!event.tags.length && (
-            <Descriptions size="small" bordered column={1} title="Tags" items={event.tags.map((t) => ({ key: t.key, label: t.key, children: <span style={{ wordBreak: 'break-word' }}>{t.value}</span> }))} />
-          )}
-        </Flex>
+        <>
+          <strong>latest event · {timeAgo(event.dateCreated)}{event.platform ? ` · ${event.platform}` : ''}</strong>
+          <EventTabs event={event} />
+        </>
       )}
-    </Flex>
+    </Stack>
   );
 };

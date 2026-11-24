@@ -1,5 +1,5 @@
 import type { NewTaskDraft } from '@agent-crew/plugin-sdk/web';
-import type { SentryEvent, SentryException, SentryFrame, SentryIssue, SentryProject, SentryRef, SentryTag } from './sentry.types.js';
+import type { SentryCrumb, SentryEvent, SentryException, SentryFrame, SentryIssue, SentryProject, SentryRef, SentryRunState, SentryTag } from './sentry.types.js';
 
 export const DEFAULT_BASE_URL = 'https://sentry.io';
 const MAX_QUERY = 200;
@@ -9,6 +9,12 @@ const MAX_TEXT = 40_000;
 const MAX_DRAFT = 12_000;
 const CONTEXT_RADIUS = 2;
 const CONTEXT_FRAMES = 6;
+const MAX_CRUMBS = 30;
+const MAX_RUNS = 500;
+
+export const PERIODS = ['1h', '24h', '7d', '14d'] as const;
+export const SORTS = ['date', 'freq', 'user', 'new'] as const;
+export const DEFAULT_PERIOD = '24h';
 
 type Raw = Record<string, unknown>;
 const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -86,6 +92,66 @@ export const toSearchTextFromInput = (v: unknown): string =>
   // eslint-disable-next-line no-control-regex
   String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, MAX_QUERY);
 
+/** One of the periods the toolbar offers, else the default. */
+export const toPeriodFromInput = (v: unknown): string => {
+  const s = String(v ?? '').trim();
+  return (PERIODS as readonly string[]).includes(s) ? s : DEFAULT_PERIOD;
+};
+
+export const toSortFromInput = (v: unknown): string => {
+  const s = String(v ?? '').trim();
+  return (SORTS as readonly string[]).includes(s) ? s : 'date';
+};
+
+/** An environment name, or undefined for "all". Names end up in a query string only, but keep them plain. */
+export const toEnvironmentFromInput = (v: unknown): string | undefined => {
+  const s = String(v ?? '').trim();
+  if (!s) return undefined;
+  if (!/^[A-Za-z0-9 _.:-]{1,64}$/.test(s)) throw new Error(`"${s.slice(0, 40)}" is not an environment name`);
+  return s;
+};
+
+const LOCAL_PATH = /^(?:\/|~\/|[A-Za-z]:[\\/])\S.*$/;
+const toPairsFromSetting = (v: unknown, what: string, check: (value: string, key: string) => string): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const part of String(v ?? '').split(/[\n;,]+/).map((p) => p.trim()).filter(Boolean)) {
+    const at = part.indexOf('=');
+    const key = at > 0 ? toSlugFromInput(part.slice(0, at)) : undefined;
+    const value = at > 0 ? part.slice(at + 1).trim() : '';
+    if (!key || !value) throw new Error(`"${part.slice(0, 60)}" is not a ${what}. Use project=value, separated by commas.`);
+    out[key.toLowerCase()] = check(value, key);
+  }
+  return out;
+};
+
+/** "web=/Users/me/web, api=~/code/api" → { web: '/Users/me/web', api: '~/code/api' } (keys lower case). */
+export const toRepoMapFromSetting = (v: unknown): Record<string, string> =>
+  toPairsFromSetting(v, 'project → repository pair', (value, key) => {
+    if (!LOCAL_PATH.test(value)) throw new Error(`The repository of ${key} must be an absolute path, e.g. /Users/me/${key}`);
+    return value;
+  });
+
+/** "web=sentry-issue-triage" → { web: 'sentry-issue-triage' }. */
+export const toSkillMapFromSetting = (v: unknown): Record<string, string> =>
+  toPairsFromSetting(v, 'project → skill pair', (value, key) => {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_:.-]*$/.test(value)) throw new Error(`"${value.slice(0, 40)}" is not a skill name (project ${key})`);
+    return value;
+  });
+
+/** Runs started from or about an issue, keyed by their link label (a short id, or `triage:<project>`). Running beats done. */
+export const fromRunsToRunStates = (runs: { id: string; title: string; status: string; prUrl?: string; links: { label: string }[] }[]): Record<string, SentryRunState> => {
+  const out: Record<string, SentryRunState> = {};
+  for (const r of runs.slice(0, MAX_RUNS)) {
+    const state = r.status === 'done' ? 'done' : /^(failed|cancelled|canceled|error|stopped)$/.test(r.status) ? undefined : 'running';
+    if (!state) continue;
+    for (const l of r.links) {
+      if (!l.label || (out[l.label]?.state === 'running' && state === 'done')) continue;
+      out[l.label] = { id: r.id, title: r.title, status: r.status, state, ...(r.prUrl ? { prUrl: toSafeUrl(r.prUrl) || undefined } : {}) };
+    }
+  }
+  return out;
+};
+
 export const toCursorFromInput = (v: unknown): string | undefined => {
   const s = String(v ?? '').trim();
   if (!s) return undefined;
@@ -106,11 +172,20 @@ export const toNextCursorFromLink = (link: string | null): string | undefined =>
 const fromRawProjectToProject = (v: unknown): SentryProject => {
   const r = isRaw(v) ? v : {};
   const slug = str(r.slug);
-  return { slug, name: str(r.name) || slug };
+  return { slug, name: str(r.name) || slug, ...(str(r.platform) ? { platform: str(r.platform) } : {}) };
+};
+
+/** `[[ts, n], …]` of the first period Sentry sent → the counts. */
+const fromRawStatsToStats = (v: unknown): { key: string; values: number[] } => {
+  if (!isRaw(v)) return { key: '', values: [] };
+  const key = Object.keys(v).find((k) => Array.isArray(v[k])) ?? '';
+  const rows = key ? (v[key] as unknown[]) : [];
+  return { key, values: rows.map((row) => (Array.isArray(row) ? num(row[1]) : 0)) };
 };
 
 export const fromRawIssueToIssue = (v: unknown): SentryIssue => {
   if (!isRaw(v) || !str(v.id)) throw unexpected('issue');
+  const stats = fromRawStatsToStats(v.stats);
   return {
     id: str(v.id),
     shortId: str(v.shortId) || str(v.id),
@@ -124,6 +199,11 @@ export const fromRawIssueToIssue = (v: unknown): SentryIssue => {
     lastSeen: str(v.lastSeen),
     url: toSafeUrl(v.permalink),
     project: fromRawProjectToProject(v.project),
+    stats: stats.values,
+    statsKey: stats.key,
+    isNew: v.substatus === 'new',
+    regressed: v.substatus === 'regressed',
+    escalating: v.substatus === 'escalating',
   };
 };
 
@@ -156,7 +236,8 @@ const fromRawFrameToFrame = (v: unknown): SentryFrame => {
 const fromRawExceptionToException = (v: unknown): SentryException => {
   const r = isRaw(v) ? v : {};
   const frames = isRaw(r.stacktrace) && Array.isArray(r.stacktrace.frames) ? r.stacktrace.frames : [];
-  return { type: str(r.type) || 'Error', value: str(r.value), frames: frames.slice(-MAX_FRAMES).map(fromRawFrameToFrame) };
+  const handled = isRaw(r.mechanism) && typeof r.mechanism.handled === 'boolean' ? r.mechanism.handled : undefined;
+  return { type: str(r.type) || 'Error', value: str(r.value), frames: frames.slice(-MAX_FRAMES).map(fromRawFrameToFrame), ...(handled === undefined ? {} : { handled }) };
 };
 
 export const fromRawEventToEvent = (v: unknown): SentryEvent => {
@@ -168,6 +249,12 @@ export const fromRawEventToEvent = (v: unknown): SentryEvent => {
   });
   const tags = (Array.isArray(v.tags) ? v.tags : []).flatMap((t): SentryTag[] =>
     isRaw(t) && str(t.key) ? [{ key: str(t.key), value: str(t.value) }] : []);
+  const breadcrumbs = entries.flatMap((e): SentryCrumb[] => {
+    if (!isRaw(e) || e.type !== 'breadcrumbs' || !isRaw(e.data) || !Array.isArray(e.data.values)) return [];
+    return e.data.values.flatMap((c): SentryCrumb[] => (isRaw(c)
+      ? [{ timestamp: str(c.timestamp), category: str(c.category) || str(c.type), message: str(c.message).slice(0, MAX_CONTEXT_LINE), level: str(c.level) || 'info' }]
+      : []));
+  }).slice(-MAX_CRUMBS);
   return {
     eventId: str(v.eventID) || str(v.id),
     dateCreated: str(v.dateCreated),
@@ -176,6 +263,7 @@ export const fromRawEventToEvent = (v: unknown): SentryEvent => {
     platform: str(v.platform),
     exceptions,
     tags,
+    breadcrumbs,
   };
 };
 
@@ -238,8 +326,18 @@ export const toLineFromIssue = (i: SentryIssue): string =>
   `${i.shortId} [${i.level}] ${i.title} · ${i.project.slug} · ${toCompactCount(i.count)} events, ${toCompactCount(i.userCount)} users · last seen ${i.lastSeen}${i.url ? `\n  ${i.url}` : ''} (id ${i.id})`;
 
 /** What New Task is filled with. */
-export const toDraftFromIssue = (i: SentryIssue, event?: SentryEvent, note?: string): NewTaskDraft => ({
+export const toDraftFromIssue = (i: SentryIssue, event?: SentryEvent, note?: string, repoPath?: string): NewTaskDraft & { repoPath?: string } => ({
   title: `${i.shortId}: ${i.title}`.slice(0, 200),
   problem: `Investigate and fix this production error from Sentry.\n\n${toTextFromIssue(i, event, note, MAX_DRAFT)}`,
   link: { label: i.shortId, url: i.url || undefined },
+  // Hosts that know `repoPath` preselect the repository; older ones ignore it.
+  ...(repoPath ? { repoPath } : {}),
+});
+
+/** One task for several issues: a summary line per issue, the details are one click away in Sentry. */
+export const toDraftFromIssues = (issues: SentryIssue[], repoPath?: string): NewTaskDraft & { repoPath?: string } => ({
+  title: `Fix ${issues.length} Sentry errors: ${issues.map((i) => i.shortId).join(', ')}`.slice(0, 200),
+  problem: `Investigate and fix these production errors from Sentry.\n\n${issues.map((i) => toHeaderFromIssue(i).join('\n')).join('\n\n')}`.slice(0, MAX_DRAFT),
+  link: { label: issues.map((i) => i.shortId).join(' ') },
+  ...(repoPath ? { repoPath } : {}),
 });

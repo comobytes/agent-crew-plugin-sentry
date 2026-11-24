@@ -4,10 +4,25 @@ An [Agent Crew](https://github.com/bedux/agent-crew) plugin for Sentry: pull unr
 
 ## What it adds
 
-- **Tab:** unresolved issues with title, level, event count, user count, last seen and a link to Sentry. Filter by project and by search text (Sentry search syntax, e.g. `TypeError` or `level:fatal`). **Load more** pages through one project.
-- **Issue detail:** click a row for the latest event: the stack trace (most recent call first, with source context, in-app frames by default and a "Show all frames" switch) and the tags. Chained exceptions are all shown. If the event cannot be loaded, the issue still shows with the reason.
-- **New Task:** "Start from a Sentry issue". Pick a recent issue, or paste an id, a short id like `WEB-4K2`, or the issue link. It fills the title, a problem with the stack trace and tags, and the link.
+- **Tab:** unresolved errors **grouped per project**. Left column: projects (with unresolved counts), level (info is off by default) and environment (production by default). Toolbar: search (starts from `is:unresolved`, `/` focuses it), period (1h / 24h / 7d / 14d) and sort (last seen / events / users / first seen). Each project is a collapsible section with **⚡ triage project** and "+ show N more". A row shows the level, error type, message, short ID, culprit, new / regressed / escalating tags, a chart of events over the period, events, users and last seen.
+- **Run a task or a skill from an error:** every row has **▶ task** (opens New Task filled in and linked to the issue, with the mapped repo) and **▾** (the skill menu). Select rows to get the bulk bar: **run skill on N** and **one task for N**. A row shows `● running` while a run linked to its short ID is running and `✓ … · PR →` when it is done; this comes from the host's runs, so it survives a reload.
+- **Detail panel:** click a row. Level, short ID, tags, type and message, events / users / first / last, **start task** and **run skill**, then the latest event as **stack** (in-app frames, the code around the crashing line, "+ N framework frames hidden"), **breadcrumbs** and **tags** (release, environment, browser, url, handled).
+- **States:** not set up, token rejected (401), token missing a scope, host unreachable (keeps the last list, with retry), loading, and empty (with "show 7d" and "all projects").
+- **New Task:** "Start from a Sentry issue". Pick a recent issue, or paste an id, a short id like `WEB-4K2`, or the issue link.
 - **Agent tools** (agents must be allowed in Settings → Plugins): `sentry_search_issues` and `sentry_get_issue` (issue with its latest event).
+
+### What needs the host
+
+The tab uses these host features when they exist and disables the matching buttons (with a note) when they do not. They are typed in `src/sentry.host.ts`; the Linear triage view (AGE-33) needs the same ones.
+
+| Host feature | Used for | Without it |
+|--------------|----------|------------|
+| `ctx.newTask(draft)` | ▶ task, start task, one task for N. The draft carries `repoPath` for hosts that read it. | the buttons are disabled |
+| `ctx.runSkill(name, arg, { link, repo })` | the skill menu, ▶ with a default skill, triage project | disabled: "Running a skill needs a newer Agent Crew" |
+| `ctx.listSkills()` | the skill menu | `sentry-issue-triage` and `sentry-daily-triage` are offered |
+| `ctx.openRun(id)` | opening a running run from its row | the row shows the run without a link |
+
+The "use this skill as the default for <project>" box is kept in this browser (a plugin cannot write its own settings). A default from the settings applies to everyone.
 
 ## Settings
 
@@ -17,6 +32,8 @@ An [Agent Crew](https://github.com/bedux/agent-crew) plugin for Sentry: pull unr
 | Organization slug | The slug in your Sentry URL. Required. |
 | Auth token | Secret. Needs the `event:read`, `project:read` and `org:read` scopes. Checked when saved. Stays on the server; the browser only learns whether it is set. |
 | Default project | Optional project slug, comma-separated for several. Empty: every project of the organization. |
+| Project → repository | Where tasks and skills run: `web=/Users/me/web, api=/Users/me/api` (absolute paths). A project with no entry asks for a repo in the skill confirm step. |
+| Default skill per project | Optional: `web=sentry-issue-triage`. What ▶ runs for that project, and what **triage project** runs (default `sentry-daily-triage`). |
 
 ## Errors
 
@@ -24,14 +41,16 @@ A rejected token, a missing scope, an unknown organization or project, a rate li
 
 ## Limits
 
-- Without a project filter the newest 25 issues of each project are merged (at most 20 projects are read, and the tab says when issues are cut). Pick a project to page through all of its issues.
-- Only the latest event of an issue is read. Breadcrumbs, request data and other event sections are not shown.
+- Without a project filter the newest 25 issues of each project are read (at most 20 projects, and the tab says when issues are cut); "+ show N more" pages through one project.
+- The level counts are of the issues loaded. Settings are saved in Settings → Plugins, not in the tab.
+- Only the latest event of an issue is read: its stack, the last 30 breadcrumbs and its tags.
 - Stack traces for agents and New Task are cut at 40,000 and 12,000 characters. Event content comes from your applications: treat it as untrusted text.
 - Not included: resolving, assigning or commenting, Sentry webhooks.
 
 ## Develop
 
 ```bash
+npm run lint          # the host's ESLint rules (AGENT.md) on src/
 npm test              # node:test with the host's tsx (AGENT_CREW_DIR, default ~/Desktop/agent-crew)
 npm run typecheck
 npm run plugin:build -- <path to this folder>   # run in the Agent Crew checkout; writes server.mjs and web.js
@@ -43,13 +62,17 @@ npm run plugin:build -- <path to this folder>   # run in the Agent Crew checkout
 src/
 ├── server.ts            ← routes + agent tools + settings check
 ├── sentry.repository.ts ← GET requests to Sentry (allow-list of endpoints, errors, token redaction)
-├── sentry.service.ts    ← business logic: projects, issue lists, issue + latest event
-├── sentry.mappers.ts    ← Sentry JSON → internal types, refs, text for agents and New Task
+├── sentry.service.ts    ← business logic: projects with counts, filtered issue lists, issue + latest event
+├── sentry.mappers.ts    ← Sentry JSON → internal types, settings parsing, runs → row states, task drafts
+├── sentry.view.ts       ← pure helpers of the tab (levels, grouping, skills, failures, sparkline)
+├── sentry.host.ts       ← the optional host features the tab uses
 ├── sentry.types.ts
-└── web.tsx              ← SentryTab, SentryDetail, SentryNewTask
+├── SentryTab / SentrySidebar / SentryGroup / SentryRow / SentryDetail
+├── SentrySkillMenu / SentrySkillConfirm / SentryStates / SentryBits
+└── web.tsx
 ```
 
-Server routes: `GET /status`, `/projects`, `/issues?project=&q=&cursor=`, `/issue?ref=` (`ref`: id, short id or link).
+Server routes (all `GET`): `/status`, `/projects` and `/issues` (`project`, `q`, `environment`, `period`, `sort`, `cursor`), `/environments`, `/issue?ref=` (`ref`: id, short id or link), `/runs` (what was started from each issue, by link label).
 
 ## Installing from Git
 
