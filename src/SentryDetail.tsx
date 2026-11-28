@@ -200,7 +200,7 @@ export const SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }: Se
         </Button>
         <SkillDropdown
           skills={skills}
-          enabled={!!ctx.runSkill}
+          enabled={!!ctx.startTask}
           onPick={(s) => onSkill(s, issue)}
         >
           {({ disabled }) => (

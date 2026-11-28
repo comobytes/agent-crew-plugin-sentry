@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Drawer, Input, Segmented, Select, message } from 'antd';
 import styled from 'styled-components';
-import type { WebPluginContext } from '@agent-crew/plugin-sdk/web';
+import type { WebPluginContext } from '@comobytes/agent-crew-sdk/web';
 import { Chip, timeAgo } from './SentryBits';
 import { SentryDetail } from './SentryDetail';
 import { SentryGroup } from './SentryGroup';
@@ -11,7 +11,7 @@ import { SkillConfirm } from './SentrySkillConfirm';
 import { SkillDropdown } from './SentrySkillMenu';
 import { EmptyState, FailureAlert, LoadingRows, SetupState } from './SentryStates';
 import { FALLBACK_SKILLS, type SentryCtx, type SkillInfo } from './sentry.host';
-import { toDraftFromIssue, toDraftFromIssues } from './sentry.mappers';
+import { toDraftFromIssue, toDraftFromIssues, toSkillOptions, toSkillTaskFromIssue, toTriageTaskFromProject } from './sentry.mappers';
 import { readDefaultSkill, writeDefaultSkill } from './sentry.prefs';
 import type { SentryEnvironmentsResult, SentryIssue, SentryIssueResult, SentryListResult, SentryProject, SentryProjectsResult, SentryRunsResult, SentryRunState, SentryStatus } from './sentry.types';
 import { DEFAULT_LEVELS, filterByLevels, groupByProject, PERIOD_OPTIONS, ROWS_SHOWN, SORT_OPTIONS, toRepoForProject } from './sentry.view';
@@ -205,7 +205,10 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   const defaultSkillFor = (slug: string) => readDefaultSkill(slug) ?? status?.skills?.[toKey(slug)];
   const markBusy = (key: string, on: boolean) => setLaunching((cur) => (on ? [...cur, key] : cur.filter((k) => k !== key)));
 
-  const startTask = async (issue: SentryIssue, event?: SentryIssueResult['event'], note?: string) => {
+  const readEvent = async (issue: SentryIssue): Promise<{ event?: SentryIssueResult['event']; eventError?: string }> =>
+    ctx.api<SentryIssueResult>(`/issue?ref=${encodeURIComponent(issue.id)}`).catch((e: Error) => ({ event: undefined, eventError: e.message }));
+
+  const openNewTask = async (issue: SentryIssue, event?: SentryIssueResult['event'], note?: string) => {
     if (!ctx.newTask) return;
     const key = `task:${issue.id}`;
     markBusy(key, true);
@@ -213,7 +216,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
       let ev = event;
       let why = note;
       if (!ev && !why) {
-        const r = await ctx.api<SentryIssueResult>(`/issue?ref=${encodeURIComponent(issue.id)}`).catch((e: Error) => ({ event: undefined, eventError: e.message }));
+        const r = await readEvent(issue);
         ev = r.event;
         why = r.eventError;
       }
@@ -227,14 +230,24 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
     ctx.newTask?.(toDraftFromIssues(picked, repos.size === 1 ? [...repos][0] : undefined));
   };
 
-  const execute = async (skill: string, issuesToRun: SentryIssue[], repo: string, projectSlug?: string, arg?: string) => {
-    if (!ctx.runSkill) return;
+  /** Starts right away, one session per issue (or one for the whole project). Only ever called from a click. */
+  const execute = async (skill: string, issuesToRun: SentryIssue[], repo: string, projectSlug?: string) => {
+    if (!ctx.startTask) return;
     const keys = projectSlug ? [`triage:${projectSlug}`] : issuesToRun.map((i) => `skill:${i.id}`);
     keys.forEach((k) => markBusy(k, true));
     try {
-      if (projectSlug) await ctx.runSkill(skill, arg || projectSlug, { link: { label: `triage:${projectSlug}` }, repo });
-      else for (const i of issuesToRun) await ctx.runSkill(skill, (issuesToRun.length === 1 && arg) || i.url || i.shortId, { link: { label: i.shortId, url: i.url || undefined }, repo });
-      setChecked([]);
+      const options = toSkillOptions(skill, repo);
+      if (projectSlug) {
+        const loaded = issues.filter((i) => toKey(i.project.slug) === toKey(projectSlug));
+        await ctx.startTask(toTriageTaskFromProject(projectSlug, loaded, hits[projectSlug] ?? loaded.length), options);
+      } else {
+        for (const i of issuesToRun) {
+          const r = await readEvent(i);
+          await ctx.startTask(toSkillTaskFromIssue(i, r.event, r.eventError), options);
+          // Unchecked as it starts: after a failure, a retry of the selection does not start it twice.
+          setChecked((cur) => cur.filter((id) => id !== i.id));
+        }
+      }
     } catch (e) {
       void message.error(`Could not run ${skill}: ${(e as Error).message}`);
     } finally {
@@ -285,10 +298,10 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   const confirmRepo = pending ? (pending.project ? repoFor(pending.project) : [...new Set(pending.issues.map((i) => repoFor(i.project.slug) ?? ''))].length === 1 ? repoFor(pending.issues[0].project.slug) : undefined) : undefined;
   const confirmProjects = pending ? [...new Set(pending.issues.map((i) => i.project.slug))] : [];
 
-  const handleRun = (v: { arg: string; repo: string; makeDefault: boolean }) => {
+  const handleRun = (v: { repo: string; makeDefault: boolean }) => {
     if (!pending) return;
     if (v.makeDefault && confirmProjects.length === 1) writeDefaultSkill(confirmProjects[0], pending.skill);
-    void execute(pending.skill, pending.issues, v.repo, pending.project, v.arg);
+    void execute(pending.skill, pending.issues, v.repo, pending.project);
     setPending(null);
   };
 
@@ -354,7 +367,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
               <strong>{checked.length} selected</strong>
               <SkillDropdown
                 skills={skills}
-                enabled={!!ctx.runSkill}
+                enabled={!!ctx.startTask}
                 onPick={(s) => setPending({ skill: s, issues: pickedIssues })}
               >
                 {({ disabled }) => (
@@ -410,7 +423,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
             const total = hits[g.slug] ?? g.issues.length;
             const triageKey = `triage:${g.slug}`;
             const triageRun = runs[triageKey];
-            const canTriage = !!ctx.runSkill && triageRun?.state !== 'running';
+            const canTriage = !!ctx.startTask && triageRun?.state !== 'running';
             return (
               <SentryGroup
                 key={g.slug}
@@ -423,7 +436,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
                 triage={{
                   enabled: canTriage && !launching.includes(triageKey),
                   busy: launching.includes(triageKey) || triageRun?.state === 'running',
-                  reason: ctx.runSkill ? (triageRun?.state === 'running' ? 'Triage is already running for this project' : undefined) : 'Running a skill needs a newer Agent Crew',
+                  reason: ctx.startTask ? (triageRun?.state === 'running' ? 'Triage is already running for this project' : undefined) : 'Running a skill needs a newer Agent Crew',
                 }}
                 onToggle={() => toggleGroup(g.slug)}
                 onMore={() => showMore(g.slug, g.issues.length)}
@@ -442,7 +455,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
                     busy={launching.includes(`task:${i.id}`) || launching.includes(`skill:${i.id}`)}
                     onOpen={() => setSelected(i.id)}
                     onCheck={(on) => toggleChecked(i.id, on)}
-                    onTask={() => void startTask(i)}
+                    onTask={() => void openNewTask(i)}
                     onSkill={(s) => handleSkill(s, [i], s === defaultSkillFor(i.project.slug))}
                   />
                 ))}
@@ -463,7 +476,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
             ctx={ctx}
             issue={selectedIssue}
             skills={skills}
-            onTask={(i, ev, note) => void startTask(i, ev, note)}
+            onTask={(i, ev, note) => void openNewTask(i, ev, note)}
             onSkill={(s, i) => handleSkill(s, [i])}
           />
         )}
@@ -471,9 +484,9 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
       {pending && (
         <SkillConfirm
           skill={pending.skill}
-          summary={pending.project ? `All unresolved errors of ${pending.project}` : pending.issues.map((i) => `${i.shortId}: ${i.title}`).join('\n')}
-          arg={pending.project ? pending.project : pending.issues.length === 1 ? (pending.issues[0].url || pending.issues[0].shortId) : null}
+          summary={pending.project ? `Unresolved errors of ${pending.project} (the task lists the ones loaded in the tab)` : pending.issues.map((i) => `${i.shortId}: ${i.title}`).join('\n')}
           repo={confirmRepo ?? ''}
+          sessions={pending.project ? 1 : pending.issues.length}
           defaultFor={confirmProjects.length === 1 && !pending.project ? confirmProjects[0] : null}
           onCancel={() => setPending(null)}
           onRun={handleRun}

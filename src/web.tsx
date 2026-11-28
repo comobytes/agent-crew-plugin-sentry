@@ -1,4 +1,4 @@
-import { defineWebPlugin } from '@agent-crew/plugin-sdk/web';
+import { defineWebPlugin } from '@comobytes/agent-crew-sdk/web';
 import { SentryNewTask } from './SentryNewTask';
 import { SentryTab } from './SentryTab';
 

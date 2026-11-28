@@ -5,8 +5,20 @@
   "type": "module",
   "description": "Agent Crew plugin: read-only Sentry issues, stack traces and agent tools.",
   "scripts": {
-    "lint": "\"${AGENT_CREW_DIR:-$HOME/Desktop/agent-crew}/tools/lint/node_modules/.bin/eslint\" -c eslint.config.mjs src",
-    "test": "\"${AGENT_CREW_DIR:-$HOME/Desktop/agent-crew}/node_modules/.bin/tsx\" --tsconfig tsconfig.test.json --test \"src/**/*.test.ts\"",
-    "typecheck": "\"${AGENT_CREW_DIR:-$HOME/Desktop/agent-crew}/node_modules/.bin/tsc\" --noEmit -p tsconfig.json"
+    "build": "agent-crew-plugin build .",
+    "watch": "agent-crew-plugin build . --watch",
+    "lint": "tools/lint/node_modules/.bin/eslint -c tools/lint/eslint.config.js src",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@comobytes/agent-crew-sdk": "0.1.3",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "antd": "^6.7.0",
+    "react": "^19.3.1",
+    "styled-components": "^6.6.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }

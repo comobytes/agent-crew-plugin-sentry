@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { rawEvent, rawIssue } from './fixtures.testutil.js';
 import {
   fromRawEventToEvent, fromRawIssueToIssue, fromRawListToIssues, toBaseUrlFromInput, toCompactCount, toDraftFromIssue, toProjectsFromSetting,
-  toRefFromInput, toSearchTextFromInput, toTextFromIssue,
+  toRefFromInput, toSearchTextFromInput, toSkillOptions, toSkillTaskFromIssue, toTextFromIssue, toTriageTaskFromProject,
 } from './sentry.mappers.js';
 
 test('the base URL defaults to sentry.io, is HTTPS only and has no credentials', () => {
@@ -79,4 +79,20 @@ test('a huge trace is cut', () => {
   const text = toDraftFromIssue(fromRawIssueToIssue(rawIssue(1)), e).problem!;
   assert.ok(text.length < 12_100);
   assert.match(text, /… cut$/);
+});
+
+test('a skill task has the stack trace and the short ID link, and runs in an interactive session on the repo', () => {
+  const t = toSkillTaskFromIssue(fromRawIssueToIssue(rawIssue(1)), fromRawEventToEvent(rawEvent));
+  assert.equal(t.link?.label, 'WEB-1');
+  assert.match(t.problem!, /^Sentry issue WEB-1:[\s\S]*in formatRow \[in app\]/);
+  assert.deepEqual(toSkillOptions('sentry-issue-triage', '/repos/web'), { mode: 'interactive', skill: 'sentry-issue-triage', repos: [{ path: '/repos/web', primary: true }] });
+});
+
+test('the triage task lists the loaded issues, says how many there are, and stays under the app\'s limit', () => {
+  const issues = [1, 2].map((n) => fromRawIssueToIssue(rawIssue(n)));
+  const t = toTriageTaskFromProject('web', issues, 40);
+  assert.deepEqual(t.link, { label: 'triage:web' });
+  assert.match(t.problem!, /2 of 40 are listed below[\s\S]*WEB-1[\s\S]*WEB-2/);
+  const many = Array.from({ length: 200 }, (_, n) => fromRawIssueToIssue(rawIssue(n + 1)));
+  assert.ok(toTriageTaskFromProject('web', many, 200).problem!.length < 12_100);
 });
