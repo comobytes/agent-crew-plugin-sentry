@@ -118,7 +118,7 @@ const RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkil
       >{label}</DoneButton>
     );
   }
-  const canSkill = !!ctx.runSkill;
+  const canSkill = !!ctx.startTask;
   const main = defaultSkill && canSkill ? () => onSkill(defaultSkill) : onTask;
   const mainLabel = defaultSkill && canSkill ? `▶ ${defaultSkill}` : '▶ task';
   return (

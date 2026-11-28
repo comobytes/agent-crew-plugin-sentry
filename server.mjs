@@ -1,10 +1,10 @@
 import { createRequire as __createRequire } from 'node:module';
 const require = __createRequire(import.meta.url);
 
-// plugin-sdk/index.ts
+// node_modules/@comobytes/agent-crew-sdk/dist/index.js
 var definePlugin = (definition) => definition;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.mappers.ts
+// src/sentry.mappers.ts
 var DEFAULT_BASE_URL = "https://sentry.io";
 var MAX_QUERY = 200;
 var MAX_FRAMES = 60;
@@ -276,7 +276,7 @@ var toTextFromIssue = (i, event, note, max = MAX_TEXT) => {
 var toLineFromIssue = (i) => `${i.shortId} [${i.level}] ${i.title} \xB7 ${i.project.slug} \xB7 ${toCompactCount(i.count)} events, ${toCompactCount(i.userCount)} users \xB7 last seen ${i.lastSeen}${i.url ? `
   ${i.url}` : ""} (id ${i.id})`;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.repository.ts
+// src/sentry.repository.ts
 var TIMEOUT_MS = 2e4;
 var SEG = "[A-Za-z0-9_.-]+";
 var ALLOWED = [
@@ -344,7 +344,7 @@ var sentryRepository = {
   }
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.service.ts
+// src/sentry.service.ts
 var NO_TOKEN = "Set your Sentry auth token in Settings \u2192 Plugins \u2192 Sentry.";
 var NO_ORG = "Set your Sentry organization slug in Settings \u2192 Plugins \u2192 Sentry.";
 var PAGE_SIZE = 25;
@@ -545,7 +545,7 @@ function createSentryService(repo, getSettings) {
   };
 }
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/server.ts
+// src/server.ts
 var toFilters = (q) => ({
   q: toQueryString(q.get("q")),
   environment: toQueryString(q.get("environment")),

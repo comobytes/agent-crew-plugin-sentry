@@ -1,7 +1,7 @@
-// plugin-sdk/web.ts
+// node_modules/@comobytes/agent-crew-sdk/dist/web.js
 var defineWebPlugin = (definition) => definition;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryNewTask.tsx
+// src/SentryNewTask.tsx
 const __shared_react_0 = globalThis.__AGENT_CREW__.shared["react"];
 const { useEffect, useState } = __shared_react_0;
 const __shared_antd_1 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -9,7 +9,7 @@ const { AutoComplete, Button, Flex, Tag, Typography } = __shared_antd_1;
 const __shared_styled_components_2 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled = __shared_styled_components_2.default ?? __shared_styled_components_2;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.mappers.ts
+// src/sentry.mappers.ts
 var MAX_TEXT = 4e4;
 var MAX_DRAFT = 12e3;
 var CONTEXT_RADIUS = 2;
@@ -75,8 +75,25 @@ ${issues.map((i) => toHeaderFromIssue(i).join("\n")).join("\n\n")}`.slice(0, MAX
   link: { label: issues.map((i) => i.shortId).join(" ") },
   ...repoPath ? { repoPath } : {}
 });
+var toSkillTaskFromIssue = (i, event, note) => ({
+  title: `${i.shortId}: ${i.title}`.slice(0, 200),
+  problem: toTextFromIssue(i, event, note, MAX_DRAFT),
+  link: { label: i.shortId, url: i.url || void 0 }
+});
+var toTriageTaskFromProject = (slug, issues, total) => ({
+  title: `Triage Sentry errors of ${slug}`,
+  problem: cut(
+    `Triage the unresolved Sentry errors of the project ${slug}. ${issues.length} of ${Math.max(total, issues.length)} are listed below.
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryNewTask.tsx
+${issues.map((i) => toHeaderFromIssue(i).join("\n")).join("\n\n")}`,
+    MAX_DRAFT,
+    "cut"
+  ),
+  link: { label: `triage:${slug}` }
+});
+var toSkillOptions = (skill, repo) => ({ mode: "interactive", skill, repos: [{ path: repo, primary: true }] });
+
+// src/SentryNewTask.tsx
 const __shared_react_jsx_runtime_3 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { jsx, jsxs } = __shared_react_jsx_runtime_3;
 var Block = styled.div`
@@ -180,7 +197,7 @@ var SentryNewTask = ({ ctx, open, linked, onPick, onClear }) => {
   ] });
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryTab.tsx
+// src/SentryTab.tsx
 const __shared_react_4 = globalThis.__AGENT_CREW__.shared["react"];
 const { useCallback, useEffect: useEffect4, useMemo, useRef, useState: useState5 } = __shared_react_4;
 const __shared_antd_5 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -188,11 +205,11 @@ const { Alert: Alert3, Button: Button6, Drawer, Input: Input3, Segmented, Select
 const __shared_styled_components_6 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled10 = __shared_styled_components_6.default ?? __shared_styled_components_6;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryBits.tsx
+// src/SentryBits.tsx
 const __shared_styled_components_7 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled2 = __shared_styled_components_7.default ?? __shared_styled_components_7;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.view.ts
+// src/sentry.view.ts
 var LEVELS = ["fatal", "error", "warning", "info"];
 var DEFAULT_LEVELS = ["fatal", "error", "warning"];
 var PERIOD_OPTIONS = ["1h", "24h", "7d", "14d"];
@@ -236,7 +253,7 @@ var toSparkPoints = (values, w, h) => {
 };
 var toRepoForProject = (repos, slug) => repos?.[slug.toLowerCase()];
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryBits.tsx
+// src/SentryBits.tsx
 const __shared_react_jsx_runtime_8 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { Fragment, jsx: jsx2, jsxs: jsxs2 } = __shared_react_jsx_runtime_8;
 var LEVEL_COLOR = { fatal: "magenta", error: "red", warning: "orange", info: "blue" };
@@ -323,7 +340,7 @@ var IssueFlags = ({ issue }) => /* @__PURE__ */ jsxs2(Fragment, { children: [
   issue.escalating && /* @__PURE__ */ jsx2(Chip, { children: "escalating" })
 ] });
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryDetail.tsx
+// src/SentryDetail.tsx
 const __shared_react_9 = globalThis.__AGENT_CREW__.shared["react"];
 const { Fragment: Fragment2, useEffect: useEffect2, useState: useState3 } = __shared_react_9;
 const __shared_antd_10 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -331,7 +348,7 @@ const { Alert, Button: Button2, Skeleton, Tabs } = __shared_antd_10;
 const __shared_styled_components_11 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled4 = __shared_styled_components_11.default ?? __shared_styled_components_11;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentrySkillMenu.tsx
+// src/SentrySkillMenu.tsx
 const __shared_react_12 = globalThis.__AGENT_CREW__.shared["react"];
 const { useState: useState2 } = __shared_react_12;
 const __shared_antd_13 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -419,7 +436,7 @@ var SkillList = ({ skills, onPick }) => {
       }
     ),
     !suggested.length && !other.length && /* @__PURE__ */ jsx3(Hint, { children: "No skill matches." }),
-    /* @__PURE__ */ jsx3(Hint, { children: "the issue URL is passed to the skill as its argument" })
+    /* @__PURE__ */ jsx3(Hint, { children: "the skill gets the issue as its task" })
   ] });
 };
 var SkillDropdown = ({ skills, enabled, onPick, children }) => {
@@ -447,7 +464,7 @@ var SkillDropdown = ({ skills, enabled, onPick, children }) => {
   );
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryDetail.tsx
+// src/SentryDetail.tsx
 const __shared_react_jsx_runtime_16 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { Fragment: Fragment3, jsx: jsx4, jsxs: jsxs4 } = __shared_react_jsx_runtime_16;
 var Stack = styled4.div`
@@ -645,7 +662,7 @@ var SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }) => {
         SkillDropdown,
         {
           skills,
-          enabled: !!ctx.runSkill,
+          enabled: !!ctx.startTask,
           onPick: (s) => onSkill(s, issue),
           children: ({ disabled }) => /* @__PURE__ */ jsx4(
             Button2,
@@ -697,13 +714,13 @@ var SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }) => {
   ] });
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryGroup.tsx
+// src/SentryGroup.tsx
 const __shared_antd_17 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Button: Button3, Tooltip: Tooltip2 } = __shared_antd_17;
 const __shared_styled_components_18 = globalThis.__AGENT_CREW__.shared["styled-components"];
 const styled6 = __shared_styled_components_18.default ?? __shared_styled_components_18;
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentrySidebar.tsx
+// src/SentrySidebar.tsx
 const __shared_antd_19 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Checkbox, Select } = __shared_antd_19;
 const __shared_styled_components_20 = globalThis.__AGENT_CREW__.shared["styled-components"];
@@ -829,7 +846,7 @@ var SentrySidebar = ({ projects, project, levels, issues, environment, environme
   ] });
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryGroup.tsx
+// src/SentryGroup.tsx
 const __shared_react_jsx_runtime_22 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { jsx: jsx6, jsxs: jsxs6 } = __shared_react_jsx_runtime_22;
 var Section = styled6.section`
@@ -928,7 +945,7 @@ var SentryGroup = ({ group, environment, hits, open, hidden, loadingMore, triage
   ) })
 ] });
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryRow.tsx
+// src/SentryRow.tsx
 const __shared_antd_23 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Button: Button4, Checkbox: Checkbox2, Tooltip: Tooltip3 } = __shared_antd_23;
 const __shared_styled_components_24 = globalThis.__AGENT_CREW__.shared["styled-components"];
@@ -1044,7 +1061,7 @@ var RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkill 
       }
     );
   }
-  const canSkill = !!ctx.runSkill;
+  const canSkill = !!ctx.startTask;
   const main = defaultSkill && canSkill ? () => onSkill(defaultSkill) : onTask;
   const mainLabel = defaultSkill && canSkill ? `\u25B6 ${defaultSkill}` : "\u25B6 task";
   return /* @__PURE__ */ jsxs7(Compact, { children: [
@@ -1141,7 +1158,7 @@ var SentryRow = ({ ctx, issue, selected, checked, run, skills, defaultSkill, bus
   );
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentrySkillConfirm.tsx
+// src/SentrySkillConfirm.tsx
 const __shared_react_26 = globalThis.__AGENT_CREW__.shared["react"];
 const { useEffect: useEffect3, useState: useState4 } = __shared_react_26;
 const __shared_antd_27 = globalThis.__AGENT_CREW__.shared["antd"];
@@ -1172,19 +1189,17 @@ var Note = styled8.div`
 var Warn = styled8.span`
   color: ${({ theme }) => theme.token.colorWarning};
 `;
-var SkillConfirm = ({ skill, summary, arg, repo, defaultFor, onCancel, onRun }) => {
-  const [argText, setArgText] = useState4(arg ?? "");
+var SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCancel, onRun }) => {
   const [repoText, setRepoText] = useState4(repo);
   const [makeDefault, setMakeDefault] = useState4(false);
   useEffect3(() => {
-    setArgText(arg ?? "");
     setRepoText(repo);
     setMakeDefault(false);
-  }, [skill, arg, repo]);
+  }, [skill, repo]);
   const missingRepo = !repoText.trim();
-  const canRun = !missingRepo && (arg === null || !!argText.trim());
+  const canRun = !missingRepo;
   const run = () => {
-    if (canRun) onRun({ arg: argText.trim(), repo: repoText.trim(), makeDefault });
+    if (canRun) onRun({ repo: repoText.trim(), makeDefault });
   };
   const handleKey = (e) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run();
@@ -1206,16 +1221,6 @@ var SkillConfirm = ({ skill, summary, arg, repo, defaultFor, onCancel, onRun }) 
           onKeyDown: handleKey,
           children: [
             /* @__PURE__ */ jsx8(Summary, { children: summary }),
-            arg !== null && /* @__PURE__ */ jsxs8(Field, { children: [
-              "argument",
-              /* @__PURE__ */ jsx8(
-                Input2,
-                {
-                  value: argText,
-                  onChange: (e) => setArgText(e.target.value)
-                }
-              )
-            ] }),
             /* @__PURE__ */ jsxs8(Field, { children: [
               "repo ",
               missingRepo && /* @__PURE__ */ jsx8(Warn, { children: "no repository is mapped for this project: enter one (or set it in Settings \u2192 Plugins \u2192 Sentry)" }),
@@ -1225,16 +1230,6 @@ var SkillConfirm = ({ skill, summary, arg, repo, defaultFor, onCancel, onRun }) 
                   value: repoText,
                   placeholder: "/Users/me/project",
                   onChange: (e) => setRepoText(e.target.value)
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxs8(Field, { children: [
-              "model",
-              /* @__PURE__ */ jsx8(
-                Input2,
-                {
-                  value: "the skill's default",
-                  disabled: true
                 }
               )
             ] }),
@@ -1250,7 +1245,10 @@ var SkillConfirm = ({ skill, summary, arg, repo, defaultFor, onCancel, onRun }) 
                 ]
               }
             ) }),
-            /* @__PURE__ */ jsx8(Note, { children: "runs in its own worktree \xB7 shows up in Run" })
+            /* @__PURE__ */ jsxs8(Note, { children: [
+              sessions > 1 ? `starts ${sessions} sessions` : "starts a session",
+              " right away, in its own worktree (a skill from the repo must be committed) \xB7 shows up in Run"
+            ] })
           ]
         }
       )
@@ -1258,7 +1256,7 @@ var SkillConfirm = ({ skill, summary, arg, repo, defaultFor, onCancel, onRun }) 
   );
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryStates.tsx
+// src/SentryStates.tsx
 const __shared_antd_30 = globalThis.__AGENT_CREW__.shared["antd"];
 const { Alert: Alert2, Button: Button5, Skeleton: Skeleton2 } = __shared_antd_30;
 const __shared_styled_components_31 = globalThis.__AGENT_CREW__.shared["styled-components"];
@@ -1373,13 +1371,13 @@ var EmptyState = ({ project, period, seenIn7d, onSevenDays, onAllProjects }) => 
   ] })
 ] });
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.host.ts
+// src/sentry.host.ts
 var FALLBACK_SKILLS = [
   { name: "sentry-issue-triage", description: "Investigate one Sentry issue" },
   { name: "sentry-daily-triage", description: "Triage the unresolved issues of a project" }
 ];
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/sentry.prefs.ts
+// src/sentry.prefs.ts
 var KEY = "agent-crew.sentry.defaultSkill.";
 var readDefaultSkill = (project) => {
   try {
@@ -1395,7 +1393,7 @@ var writeDefaultSkill = (project, skill) => {
   }
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/SentryTab.tsx
+// src/SentryTab.tsx
 const __shared_react_jsx_runtime_33 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { jsx: jsx10, jsxs: jsxs10 } = __shared_react_jsx_runtime_33;
 var MORE_ROWS = 20;
@@ -1573,7 +1571,8 @@ var SentryTab = ({ ctx: baseCtx }) => {
   const repoFor = (slug) => toRepoForProject(status?.repos, slug);
   const defaultSkillFor = (slug) => readDefaultSkill(slug) ?? status?.skills?.[toKey(slug)];
   const markBusy = (key, on) => setLaunching((cur) => on ? [...cur, key] : cur.filter((k) => k !== key));
-  const startTask = async (issue, event, note) => {
+  const readEvent = async (issue) => ctx.api(`/issue?ref=${encodeURIComponent(issue.id)}`).catch((e) => ({ event: void 0, eventError: e.message }));
+  const openNewTask = async (issue, event, note) => {
     if (!ctx.newTask) return;
     const key = `task:${issue.id}`;
     markBusy(key, true);
@@ -1581,7 +1580,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
       let ev = event;
       let why = note;
       if (!ev && !why) {
-        const r = await ctx.api(`/issue?ref=${encodeURIComponent(issue.id)}`).catch((e) => ({ event: void 0, eventError: e.message }));
+        const r = await readEvent(issue);
         ev = r.event;
         why = r.eventError;
       }
@@ -1595,14 +1594,22 @@ var SentryTab = ({ ctx: baseCtx }) => {
     const repos = new Set(picked.map((i) => repoFor(i.project.slug)));
     ctx.newTask?.(toDraftFromIssues(picked, repos.size === 1 ? [...repos][0] : void 0));
   };
-  const execute = async (skill, issuesToRun, repo, projectSlug, arg) => {
-    if (!ctx.runSkill) return;
+  const execute = async (skill, issuesToRun, repo, projectSlug) => {
+    if (!ctx.startTask) return;
     const keys = projectSlug ? [`triage:${projectSlug}`] : issuesToRun.map((i) => `skill:${i.id}`);
     keys.forEach((k) => markBusy(k, true));
     try {
-      if (projectSlug) await ctx.runSkill(skill, arg || projectSlug, { link: { label: `triage:${projectSlug}` }, repo });
-      else for (const i of issuesToRun) await ctx.runSkill(skill, issuesToRun.length === 1 && arg || i.url || i.shortId, { link: { label: i.shortId, url: i.url || void 0 }, repo });
-      setChecked([]);
+      const options = toSkillOptions(skill, repo);
+      if (projectSlug) {
+        const loaded = issues.filter((i) => toKey(i.project.slug) === toKey(projectSlug));
+        await ctx.startTask(toTriageTaskFromProject(projectSlug, loaded, hits[projectSlug] ?? loaded.length), options);
+      } else {
+        for (const i of issuesToRun) {
+          const r = await readEvent(i);
+          await ctx.startTask(toSkillTaskFromIssue(i, r.event, r.eventError), options);
+          setChecked((cur) => cur.filter((id) => id !== i.id));
+        }
+      }
     } catch (e) {
       void message.error(`Could not run ${skill}: ${e.message}`);
     } finally {
@@ -1654,7 +1661,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
   const handleRun = (v) => {
     if (!pending) return;
     if (v.makeDefault && confirmProjects.length === 1) writeDefaultSkill(confirmProjects[0], pending.skill);
-    void execute(pending.skill, pending.issues, v.repo, pending.project, v.arg);
+    void execute(pending.skill, pending.issues, v.repo, pending.project);
     setPending(null);
   };
   return /* @__PURE__ */ jsxs10(Page, { children: [
@@ -1758,7 +1765,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
             SkillDropdown,
             {
               skills,
-              enabled: !!ctx.runSkill,
+              enabled: !!ctx.startTask,
               onPick: (s) => setPending({ skill: s, issues: pickedIssues }),
               children: ({ disabled }) => /* @__PURE__ */ jsxs10(
                 Button6,
@@ -1838,7 +1845,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
           const total = hits[g.slug] ?? g.issues.length;
           const triageKey = `triage:${g.slug}`;
           const triageRun = runs[triageKey];
-          const canTriage = !!ctx.runSkill && triageRun?.state !== "running";
+          const canTriage = !!ctx.startTask && triageRun?.state !== "running";
           return /* @__PURE__ */ jsx10(
             SentryGroup,
             {
@@ -1851,7 +1858,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
               triage: {
                 enabled: canTriage && !launching.includes(triageKey),
                 busy: launching.includes(triageKey) || triageRun?.state === "running",
-                reason: ctx.runSkill ? triageRun?.state === "running" ? "Triage is already running for this project" : void 0 : "Running a skill needs a newer Agent Crew"
+                reason: ctx.startTask ? triageRun?.state === "running" ? "Triage is already running for this project" : void 0 : "Running a skill needs a newer Agent Crew"
               },
               onToggle: () => toggleGroup(g.slug),
               onMore: () => showMore(g.slug, g.issues.length),
@@ -1869,7 +1876,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
                   busy: launching.includes(`task:${i.id}`) || launching.includes(`skill:${i.id}`),
                   onOpen: () => setSelected(i.id),
                   onCheck: (on) => toggleChecked(i.id, on),
-                  onTask: () => void startTask(i),
+                  onTask: () => void openNewTask(i),
                   onSkill: (s) => handleSkill(s, [i], s === defaultSkillFor(i.project.slug))
                 },
                 i.id
@@ -1894,7 +1901,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
             ctx,
             issue: selectedIssue,
             skills,
-            onTask: (i, ev, note) => void startTask(i, ev, note),
+            onTask: (i, ev, note) => void openNewTask(i, ev, note),
             onSkill: (s, i) => handleSkill(s, [i])
           }
         )
@@ -1904,9 +1911,9 @@ var SentryTab = ({ ctx: baseCtx }) => {
       SkillConfirm,
       {
         skill: pending.skill,
-        summary: pending.project ? `All unresolved errors of ${pending.project}` : pending.issues.map((i) => `${i.shortId}: ${i.title}`).join("\n"),
-        arg: pending.project ? pending.project : pending.issues.length === 1 ? pending.issues[0].url || pending.issues[0].shortId : null,
+        summary: pending.project ? `Unresolved errors of ${pending.project} (the task lists the ones loaded in the tab)` : pending.issues.map((i) => `${i.shortId}: ${i.title}`).join("\n"),
         repo: confirmRepo ?? "",
+        sessions: pending.project ? 1 : pending.issues.length,
         defaultFor: confirmProjects.length === 1 && !pending.project ? confirmProjects[0] : null,
         onCancel: () => setPending(null),
         onRun: handleRun
@@ -1915,7 +1922,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
   ] });
 };
 
-// ../../.agent-crew/worktrees/agent-crew-plugin-sentry-20261124-d5c1e7/src/web.tsx
+// src/web.tsx
 var web_default = defineWebPlugin({ Tab: SentryTab, NewTask: SentryNewTask });
 export {
   web_default as default

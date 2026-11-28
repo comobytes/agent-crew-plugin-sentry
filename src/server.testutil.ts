@@ -1,4 +1,4 @@
-import type { PluginAgentTool, PluginContext, PluginDefinition, PluginHandler } from '@agent-crew/plugin-sdk';
+import type { PluginAgentTool, PluginContext, PluginDefinition, PluginHandler } from '@comobytes/agent-crew-sdk';
 import type { SentryConn, SentryPage, SentryQuery, SentryRepository } from './sentry.repository.js';
 
 type Settings = Record<string, string | number | boolean | undefined>;

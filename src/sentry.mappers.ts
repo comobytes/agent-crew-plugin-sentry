@@ -1,4 +1,4 @@
-import type { NewTaskDraft } from '@agent-crew/plugin-sdk/web';
+import type { NewTaskDraft, StartTaskOptions } from '@comobytes/agent-crew-sdk/web';
 import type { SentryCrumb, SentryEvent, SentryException, SentryFrame, SentryIssue, SentryProject, SentryRef, SentryRunState, SentryTag } from './sentry.types.js';
 
 export const DEFAULT_BASE_URL = 'https://sentry.io';
@@ -341,3 +341,23 @@ export const toDraftFromIssues = (issues: SentryIssue[], repoPath?: string): New
   link: { label: issues.map((i) => i.shortId).join(' ') },
   ...(repoPath ? { repoPath } : {}),
 });
+
+/** The task a skill starts on one issue. It takes no argument, so the text holds all the agent gets. No instruction of its own: the skill says what to do. */
+export const toSkillTaskFromIssue = (i: SentryIssue, event?: SentryEvent, note?: string): NewTaskDraft => ({
+  title: `${i.shortId}: ${i.title}`.slice(0, 200),
+  problem: toTextFromIssue(i, event, note, MAX_DRAFT),
+  link: { label: i.shortId, url: i.url || undefined },
+});
+
+/** The task of "triage project": the issues the tab has loaded, out of `total` unresolved ones. */
+export const toTriageTaskFromProject = (slug: string, issues: SentryIssue[], total: number): NewTaskDraft => ({
+  title: `Triage Sentry errors of ${slug}`,
+  problem: cut(
+    `Triage the unresolved Sentry errors of the project ${slug}. ${issues.length} of ${Math.max(total, issues.length)} are listed below.\n\n${issues.map((i) => toHeaderFromIssue(i).join('\n')).join('\n\n')}`,
+    MAX_DRAFT, 'cut',
+  ),
+  link: { label: `triage:${slug}` },
+});
+
+/** A skill runs in an interactive session, in its own worktree of `repo`. */
+export const toSkillOptions = (skill: string, repo: string): StartTaskOptions => ({ mode: 'interactive', skill, repos: [{ path: repo, primary: true }] });

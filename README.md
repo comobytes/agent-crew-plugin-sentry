@@ -6,6 +6,7 @@ An [Agent Crew](https://github.com/bedux/agent-crew) plugin for Sentry: pull unr
 
 - **Tab:** unresolved errors **grouped per project**. Left column: projects (with unresolved counts), level (info is off by default) and environment (production by default). Toolbar: search (starts from `is:unresolved`, `/` focuses it), period (1h / 24h / 7d / 14d) and sort (last seen / events / users / first seen). Each project is a collapsible section with **⚡ triage project** and "+ show N more". A row shows the level, error type, message, short ID, culprit, new / regressed / escalating tags, a chart of events over the period, events, users and last seen.
 - **Run a task or a skill from an error:** every row has **▶ task** (opens New Task filled in and linked to the issue, with the mapped repo) and **▾** (the skill menu). Select rows to get the bulk bar: **run skill on N** and **one task for N**. A row shows `● running` while a run linked to its short ID is running and `✓ … · PR →` when it is done; this comes from the host's runs, so it survives a reload.
+  - A skill starts **right away** as an interactive session, in a new git worktree of the repository (a skill from that repository must be committed in its `.claude/skills`). There is one session per issue; its task holds the issue and its latest stack trace. **triage project** starts one session listing the project's issues loaded in the tab. ▶ with a default skill and a mapped repository asks nothing first, and event content is text from your applications, so treat it as untrusted.
 - **Detail panel:** click a row. Level, short ID, tags, type and message, events / users / first / last, **start task** and **run skill**, then the latest event as **stack** (in-app frames, the code around the crashing line, "+ N framework frames hidden"), **breadcrumbs** and **tags** (release, environment, browser, url, handled).
 - **States:** not set up, token rejected (401), token missing a scope, host unreachable (keeps the last list, with retry), loading, and empty (with "show 7d" and "all projects").
 - **New Task:** "Start from a Sentry issue". Pick a recent issue, or paste an id, a short id like `WEB-4K2`, or the issue link.
@@ -13,12 +14,12 @@ An [Agent Crew](https://github.com/bedux/agent-crew) plugin for Sentry: pull unr
 
 ### What needs the host
 
-The tab uses these host features when they exist and disables the matching buttons (with a note) when they do not. They are typed in `src/sentry.host.ts`; the Linear triage view (AGE-33) needs the same ones.
+The tab uses these host features when they exist and disables the matching buttons (with a note) when they do not. `startTask` comes with the SDK; the others are not part of it and are typed in `src/sentry.host.ts`.
 
 | Host feature | Used for | Without it |
 |--------------|----------|------------|
 | `ctx.newTask(draft)` | ▶ task, start task, one task for N. The draft carries `repoPath` for hosts that read it. | the buttons are disabled |
-| `ctx.runSkill(name, arg, { link, repo })` | the skill menu, ▶ with a default skill, triage project | disabled: "Running a skill needs a newer Agent Crew" |
+| `ctx.startTask(task, options)` (in the SDK) | the skill menu, ▶ with a default skill, triage project | disabled: "Running a skill needs a newer Agent Crew" |
 | `ctx.listSkills()` | the skill menu | `sentry-issue-triage` and `sentry-daily-triage` are offered |
 | `ctx.openRun(id)` | opening a running run from its row | the row shows the run without a link |
 
@@ -49,14 +50,16 @@ A rejected token, a missing scope, an unknown organization or project, a rate li
 
 ## Develop
 
+Written in TypeScript against [`@comobytes/agent-crew-sdk`](https://www.npmjs.com/package/@comobytes/agent-crew-sdk). The version is pinned exactly: before 1.0, any release may break plugins. After `npm install` (and, for lint, `npm ci --prefix tools/lint`):
+
 ```bash
-npm run lint          # the host's ESLint rules (AGENT.md) on src/
-npm test              # node:test with the host's tsx (AGENT_CREW_DIR, default ~/Desktop/agent-crew)
+npm run build         # bundles src/ into server.mjs and web.js (npm run watch rebuilds on change)
+npm test              # node:test with tsx
 npm run typecheck
-npm run plugin:build -- <path to this folder>   # run in the Agent Crew checkout; writes server.mjs and web.js
+npm run lint          # ESLint on src/, with a copy of the app's rules (tools/lint/)
 ```
 
-`tsconfig.json` maps the SDK imports to a local Agent Crew checkout, like the other plugins here. **`server.mjs` and `web.js` are committed**, because Install from Git needs them. Rebuild and commit them after every source change.
+**`server.mjs` and `web.js` are committed**, because Install from Git needs them. Rebuild and commit them after every source change.
 
 ```
 src/

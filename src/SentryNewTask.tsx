@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AutoComplete, Button, Flex, Tag, Typography } from 'antd';
 import styled from 'styled-components';
-import type { NewTaskProps } from '@agent-crew/plugin-sdk/web';
+import type { NewTaskProps } from '@comobytes/agent-crew-sdk/web';
 import { toDraftFromIssue } from './sentry.mappers';
 import type { SentryIssueResult, SentryListResult, SentryStatus } from './sentry.types';
 

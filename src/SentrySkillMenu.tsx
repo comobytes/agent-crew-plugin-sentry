@@ -77,7 +77,7 @@ const SkillList = ({ skills, onPick }: SkillListProps) => {
         onClick={() => setAll(true)}
                                              >all {skills.length} skills →</More>}
       {!suggested.length && !other.length && <Hint>No skill matches.</Hint>}
-      <Hint>the issue URL is passed to the skill as its argument</Hint>
+      <Hint>the skill gets the issue as its task</Hint>
     </Panel>
   );
 };

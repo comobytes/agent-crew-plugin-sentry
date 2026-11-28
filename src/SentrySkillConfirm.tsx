@@ -28,24 +28,23 @@ const Warn = styled.span`
 export type SkillConfirmProps = {
   skill: string;
   summary: string;
-  /** The argument to edit; null when every selected issue gets its own link. */
-  arg: string | null;
   repo: string;
+  /** How many sessions start: one per selected issue. */
+  sessions: number;
   /** The project the "use as default" box is about; null when the run spans several. */
   defaultFor: string | null;
   onCancel: () => void;
-  onRun: (v: { arg: string; repo: string; makeDefault: boolean }) => void;
+  onRun: (v: { repo: string; makeDefault: boolean }) => void;
 };
 
-/** The last step before a skill runs: what it gets, where it runs, and a way to make it the project's default. */
-export const SkillConfirm = ({ skill, summary, arg, repo, defaultFor, onCancel, onRun }: SkillConfirmProps) => {
-  const [argText, setArgText] = useState(arg ?? '');
+/** The last step before a skill runs: what it is about, where it runs, and a way to make it the project's default. */
+export const SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCancel, onRun }: SkillConfirmProps) => {
   const [repoText, setRepoText] = useState(repo);
   const [makeDefault, setMakeDefault] = useState(false);
-  useEffect(() => { setArgText(arg ?? ''); setRepoText(repo); setMakeDefault(false); }, [skill, arg, repo]);
+  useEffect(() => { setRepoText(repo); setMakeDefault(false); }, [skill, repo]);
   const missingRepo = !repoText.trim();
-  const canRun = !missingRepo && (arg === null || !!argText.trim());
-  const run = () => { if (canRun) onRun({ arg: argText.trim(), repo: repoText.trim(), makeDefault }); };
+  const canRun = !missingRepo;
+  const run = () => { if (canRun) onRun({ repo: repoText.trim(), makeDefault }); };
   const handleKey = (e: KeyboardEvent) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) run(); };
   return (
     <Modal
@@ -62,28 +61,12 @@ export const SkillConfirm = ({ skill, summary, arg, repo, defaultFor, onCancel, 
         onKeyDown={handleKey}
       >
         <Summary>{summary}</Summary>
-        {arg !== null && (
-          <Field>
-            argument
-            <Input
-              value={argText}
-              onChange={(e) => setArgText(e.target.value)}
-            />
-          </Field>
-        )}
         <Field>
           repo {missingRepo && <Warn>no repository is mapped for this project: enter one (or set it in Settings → Plugins → Sentry)</Warn>}
           <Input
             value={repoText}
             placeholder="/Users/me/project"
             onChange={(e) => setRepoText(e.target.value)}
-          />
-        </Field>
-        <Field>
-          model
-          <Input
-            value="the skill's default"
-            disabled
           />
         </Field>
         {defaultFor && (
@@ -94,7 +77,7 @@ export const SkillConfirm = ({ skill, summary, arg, repo, defaultFor, onCancel, 
             >use this skill as the default for {defaultFor} (▶ runs it)</Checkbox>
           </Field>
         )}
-        <Note>runs in its own worktree · shows up in Run</Note>
+        <Note>{sessions > 1 ? `starts ${sessions} sessions` : 'starts a session'} right away, in its own worktree (a skill from the repo must be committed) · shows up in Run</Note>
       </div>
     </Modal>
   );
