@@ -8,11 +8,13 @@ const LEVEL_COLOR = { fatal: 'magenta', error: 'red', warning: 'orange', info: '
 /** The colour of a level; levels the filter does not list read as muted. */
 export const levelColor = (token: GlobalToken, level: string): string => token[LEVEL_COLOR[level as keyof typeof LEVEL_COLOR] ?? 'colorTextTertiary'];
 
+/** The app's filled, tinted chip: 12% of the color as fill, 25% as border. */
 const Pill = styled.span<{ $color?: string }>`
   display: inline-block;
   padding: 0 6px;
-  border: 1px solid ${({ $color, theme }) => $color ?? theme.token.colorBorder};
-  border-radius: ${({ theme }) => theme.token.borderRadiusSM}px;
+  border: 1px solid ${({ $color, theme }) => ($color ? `color-mix(in srgb, ${$color} 25%, transparent)` : theme.token.colorBorder)};
+  border-radius: var(--ac-radius-chip, 3px);
+  background: ${({ $color, theme }) => ($color ? `color-mix(in srgb, ${$color} 12%, transparent)` : theme.token.colorFillTertiary)};
   color: ${({ $color, theme }) => $color ?? theme.token.colorTextSecondary};
   font-size: 11px;
   line-height: 18px;
@@ -28,7 +30,7 @@ export const LevelTag = ({ level }: LevelTagProps) => <LevelPill $level={level}>
 const LevelPill = styled.span<{ $level: string }>`
   display: inline-block;
   padding: 0 6px;
-  border-radius: ${({ theme }) => theme.token.borderRadiusSM}px;
+  border-radius: var(--ac-radius-chip, 3px);
   background: ${({ $level, theme }) => levelColor(theme.token, $level)};
   color: ${({ theme }) => theme.token.colorBgBase};
   font-size: 11px;
@@ -39,7 +41,7 @@ const LevelPill = styled.span<{ $level: string }>`
 export const LevelBar = styled.span<{ $level: string }>`
   align-self: stretch;
   width: 3px;
-  border-radius: 2px;
+  border-radius: var(--ac-radius-chip, 3px);
   background: ${({ $level, theme }) => levelColor(theme.token, $level)};
 `;
 

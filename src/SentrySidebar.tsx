@@ -41,7 +41,7 @@ const Item = styled.button<{ $active: boolean }>`
 const Mark = styled.span<{ $color: string }>`
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--ac-radius-chip, 3px);
   background: ${({ $color }) => $color};
 `;
 const Count = styled.span`

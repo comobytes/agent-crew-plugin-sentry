@@ -34,7 +34,7 @@ const Tile = styled.span<{ $color: string }>`
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: ${({ theme }) => theme.token.borderRadiusSM}px;
+  border-radius: var(--ac-radius-chip, 3px);
   background: ${({ $color }) => $color};
   color: ${({ theme }) => theme.token.colorBgBase};
   font-size: 11px;
