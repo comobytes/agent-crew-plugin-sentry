@@ -1,7 +1,8 @@
 import { Button, Checkbox, Tooltip } from 'antd';
 import styled from 'styled-components';
 import type { SentryCtx, SkillInfo } from './sentry.host';
-import { Chip, IssueFlags, LevelBar, Spark, timeAgo } from './SentryBits';
+import { Chip } from '@comobytes/agent-crew-ui/Chip';
+import { IssueFlags, LevelBar, Spark, timeAgo } from './SentryBits';
 import { SkillDropdown } from './SentrySkillMenu';
 import type { SentryIssue, SentryRunState } from './sentry.types';
 

@@ -1,4 +1,7 @@
-import { Alert, Button, Skeleton } from 'antd';
+import { Alert, Button } from 'antd';
+import { ButtonGroup } from '@comobytes/agent-crew-ui/ButtonGroup';
+import { EmptyState as BaseEmptyState } from '@comobytes/agent-crew-ui/EmptyState';
+import { ListSkeleton } from '@comobytes/agent-crew-ui/ListSkeleton';
 import styled from 'styled-components';
 import { timeAgo } from './SentryBits';
 import { toFailureKind } from './sentry.view';
@@ -13,11 +16,6 @@ const Box = styled.div`
 `;
 const Muted = styled.span`
   color: ${({ theme }) => theme.token.colorTextSecondary};
-`;
-const Actions = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 `;
 const Code = styled.code`
   color: ${({ theme }) => theme.token.colorTextSecondary};
@@ -40,14 +38,7 @@ export const SetupState = ({ reason }: SetupStateProps) => (
   </Box>
 );
 
-export const LoadingRows = () => (
-  <Box>
-    <Skeleton
-      active
-      paragraph={{ rows: 4 }}
-    />
-  </Box>
-);
+export const LoadingRows = () => <ListSkeleton rows={4} />;
 
 const MESSAGES = {
   token: 'Sentry rejected the token (401). Create a new one and save it in Settings → Plugins → Sentry.',
@@ -95,18 +86,20 @@ type EmptyProps = {
 };
 
 export const EmptyState = ({ project, period, seenIn7d, onSevenDays, onAllProjects }: EmptyProps) => (
-  <Box>
-    <strong>No unresolved errors in {project ?? 'any project'} in the last {period}</strong>
-    {!!seenIn7d && period !== '7d' && <Muted>{seenIn7d} were seen in the last 7 days.</Muted>}
-    <Actions>
-      {period !== '7d' && <Button
-        size="small"
-        onClick={onSevenDays}
-                          >show 7d</Button>}
-      {project && <Button
-        size="small"
-        onClick={onAllProjects}
-                  >all projects</Button>}
-    </Actions>
-  </Box>
+  <BaseEmptyState
+    title={`No unresolved errors in ${project ?? 'any project'} in the last ${period}`}
+    help={seenIn7d && period !== '7d' ? `${seenIn7d} were seen in the last 7 days.` : 'New errors show up here when Sentry reports them.'}
+    action={(
+      <ButtonGroup>
+        {period !== '7d' && <Button
+          size="small"
+          onClick={onSevenDays}
+                            >show 7d</Button>}
+        {project && <Button
+          size="small"
+          onClick={onAllProjects}
+                    >all projects</Button>}
+      </ButtonGroup>
+    )}
+  />
 );
