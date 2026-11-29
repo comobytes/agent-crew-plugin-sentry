@@ -261,8 +261,9 @@ var levelColor = (token, level) => token[LEVEL_COLOR[level] ?? "colorTextTertiar
 var Pill = styled2.span`
   display: inline-block;
   padding: 0 6px;
-  border: 1px solid ${({ $color, theme }) => $color ?? theme.token.colorBorder};
-  border-radius: ${({ theme }) => theme.token.borderRadiusSM}px;
+  border: 1px solid ${({ $color, theme }) => $color ? `color-mix(in srgb, ${$color} 25%, transparent)` : theme.token.colorBorder};
+  border-radius: var(--ac-radius-chip, 3px);
+  background: ${({ $color, theme }) => $color ? `color-mix(in srgb, ${$color} 12%, transparent)` : theme.token.colorFillTertiary};
   color: ${({ $color, theme }) => $color ?? theme.token.colorTextSecondary};
   font-size: 11px;
   line-height: 18px;
@@ -273,7 +274,7 @@ var LevelTag = ({ level }) => /* @__PURE__ */ jsx2(LevelPill, { $level: level, c
 var LevelPill = styled2.span`
   display: inline-block;
   padding: 0 6px;
-  border-radius: ${({ theme }) => theme.token.borderRadiusSM}px;
+  border-radius: var(--ac-radius-chip, 3px);
   background: ${({ $level, theme }) => levelColor(theme.token, $level)};
   color: ${({ theme }) => theme.token.colorBgBase};
   font-size: 11px;
@@ -283,7 +284,7 @@ var LevelPill = styled2.span`
 var LevelBar = styled2.span`
   align-self: stretch;
   width: 3px;
-  border-radius: 2px;
+  border-radius: var(--ac-radius-chip, 3px);
   background: ${({ $level, theme }) => levelColor(theme.token, $level)};
 `;
 var timeAgo = (iso, now = Date.now()) => {
@@ -762,7 +763,7 @@ var Item2 = styled5.button`
 var Mark = styled5.span`
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--ac-radius-chip, 3px);
   background: ${({ $color }) => $color};
 `;
 var Count = styled5.span`
@@ -879,7 +880,7 @@ var Tile = styled6.span`
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: ${({ theme }) => theme.token.borderRadiusSM}px;
+  border-radius: var(--ac-radius-chip, 3px);
   background: ${({ $color }) => $color};
   color: ${({ theme }) => theme.token.colorBgBase};
   font-size: 11px;
