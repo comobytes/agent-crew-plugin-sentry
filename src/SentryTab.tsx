@@ -24,15 +24,6 @@ const Page = styled.div`
   display: grid;
   gap: 16px;
 `;
-const Header = styled.header`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: center;
-`;
-const Spacer = styled.span`
-  flex: 1;
-`;
 const Muted = styled.span`
   color: ${({ theme }) => theme.token.colorTextSecondary};
   font-size: 12px;
@@ -292,7 +283,6 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
     </Page>
   );
 
-  const unresolved = projects.reduce((n, p) => n + (p.unresolved ?? 0), 0) || Object.values(hits).reduce((n, h) => n + h, 0);
   const host = status.baseUrl ? new URL(status.baseUrl).host : '';
   const selectedIssue = issues.find((i) => i.id === selected);
   const pickedIssues = issues.filter((i) => checked.includes(i.id));
@@ -308,27 +298,25 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
 
   return (
     <Page>
-      <Header>
-        <PageHeader
-          command="agent-crew --plugin --sentry"
-          title="Sentry"
-          description={`Unresolved errors per project, each one click from a task · ${unresolved} unresolved · ${projects.length || status.projects.length} projects`}
-        />
-        <Spacer />
+      <PageHeader
+        command="agent-crew --plugin --sentry"
+        title="Sentry"
+        description="Unresolved errors per project, each one click from a task."
+      >
         <Chip>{status.organization}{host ? ` · ${host}` : ''}</Chip>
         {lastLoaded && <Muted>synced {timeAgo(new Date(lastLoaded).toISOString())}</Muted>}
         <Button
-          size="small"
+          size="large"
           loading={loading}
           onClick={() => void load()}
         >refresh</Button>
         <Button
-          size="small"
+          size="large"
           href={`${status.baseUrl}/organizations/${status.organization}/issues/`}
           target="_blank"
           rel="noreferrer"
         >open in Sentry ↗</Button>
-      </Header>
+      </PageHeader>
       <Body>
         <SentrySidebar
           projects={projects}

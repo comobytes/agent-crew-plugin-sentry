@@ -210,6 +210,22 @@ const __shared_styled_components_7 = globalThis.__AGENT_CREW__.shared["styled-co
 const styled2 = __shared_styled_components_7.default ?? __shared_styled_components_7;
 const __shared_react_jsx_runtime_8 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
 const { jsx: jsx2, jsxs: jsxs2 } = __shared_react_jsx_runtime_8;
+var Bar = styled2.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+`;
+var Titles = styled2.div`
+  flex: 1;
+  min-width: 240px;
+`;
+var Actions = styled2.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+`;
 var Prompt = styled2.div`
   font-size: 12px;
   color: var(--ac-muted);
@@ -228,16 +244,19 @@ var Description = styled2.p`
   margin: 4px 0 0;
   color: var(--ac-text2);
 `;
-var PageHeader = ({ command, title, description }) => /* @__PURE__ */ jsxs2("div", { children: [
-  /* @__PURE__ */ jsxs2(Prompt, { children: [
-    "$ ",
-    /* @__PURE__ */ jsx2("span", { children: command })
+var PageHeader = ({ command, title, description, children }) => /* @__PURE__ */ jsxs2(Bar, { children: [
+  /* @__PURE__ */ jsxs2(Titles, { children: [
+    /* @__PURE__ */ jsxs2(Prompt, { children: [
+      "$ ",
+      /* @__PURE__ */ jsx2("span", { children: command })
+    ] }),
+    /* @__PURE__ */ jsxs2(H1, { children: [
+      title,
+      /* @__PURE__ */ jsx2("span", { children: "." })
+    ] }),
+    /* @__PURE__ */ jsx2(Description, { children: description })
   ] }),
-  /* @__PURE__ */ jsxs2(H1, { children: [
-    title,
-    /* @__PURE__ */ jsx2("span", { children: "." })
-  ] }),
-  /* @__PURE__ */ jsx2(Description, { children: description })
+  children && /* @__PURE__ */ jsx2(Actions, { children })
 ] });
 
 // src/SentryBits.tsx
@@ -1310,7 +1329,7 @@ var Box = styled10.div`
 var Muted4 = styled10.span`
   color: ${({ theme }) => theme.token.colorTextSecondary};
 `;
-var Actions = styled10.div`
+var Actions2 = styled10.div`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1387,7 +1406,7 @@ var EmptyState = ({ project, period, seenIn7d, onSevenDays, onAllProjects }) => 
     seenIn7d,
     " were seen in the last 7 days."
   ] }),
-  /* @__PURE__ */ jsxs10(Actions, { children: [
+  /* @__PURE__ */ jsxs10(Actions2, { children: [
     period !== "7d" && /* @__PURE__ */ jsx10(
       Button5,
       {
@@ -1437,15 +1456,6 @@ var TRIAGE_SKILL = "sentry-daily-triage";
 var Page = styled11.div`
   display: grid;
   gap: 16px;
-`;
-var Header = styled11.header`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: center;
-`;
-var Spacer = styled11.span`
-  flex: 1;
 `;
 var Muted5 = styled11.span`
   color: ${({ theme }) => theme.token.colorTextSecondary};
@@ -1689,7 +1699,6 @@ var SentryTab = ({ ctx: baseCtx }) => {
     ),
     /* @__PURE__ */ jsx11(SetupState, { reason: status.error })
   ] });
-  const unresolved = projects.reduce((n, p) => n + (p.unresolved ?? 0), 0) || Object.values(hits).reduce((n, h) => n + h, 0);
   const host = status.baseUrl ? new URL(status.baseUrl).host : "";
   const selectedIssue = issues.find((i) => i.id === selected);
   const pickedIssues = issues.filter((i) => checked.includes(i.id));
@@ -1702,44 +1711,43 @@ var SentryTab = ({ ctx: baseCtx }) => {
     setPending(null);
   };
   return /* @__PURE__ */ jsxs11(Page, { children: [
-    /* @__PURE__ */ jsxs11(Header, { children: [
-      /* @__PURE__ */ jsx11(
-        PageHeader,
-        {
-          command: "agent-crew --plugin --sentry",
-          title: "Sentry",
-          description: `Unresolved errors per project, each one click from a task \xB7 ${unresolved} unresolved \xB7 ${projects.length || status.projects.length} projects`
-        }
-      ),
-      /* @__PURE__ */ jsx11(Spacer, {}),
-      /* @__PURE__ */ jsxs11(Chip, { children: [
-        status.organization,
-        host ? ` \xB7 ${host}` : ""
-      ] }),
-      lastLoaded && /* @__PURE__ */ jsxs11(Muted5, { children: [
-        "synced ",
-        timeAgo(new Date(lastLoaded).toISOString())
-      ] }),
-      /* @__PURE__ */ jsx11(
-        Button6,
-        {
-          size: "small",
-          loading,
-          onClick: () => void load(),
-          children: "refresh"
-        }
-      ),
-      /* @__PURE__ */ jsx11(
-        Button6,
-        {
-          size: "small",
-          href: `${status.baseUrl}/organizations/${status.organization}/issues/`,
-          target: "_blank",
-          rel: "noreferrer",
-          children: "open in Sentry \u2197"
-        }
-      )
-    ] }),
+    /* @__PURE__ */ jsxs11(
+      PageHeader,
+      {
+        command: "agent-crew --plugin --sentry",
+        title: "Sentry",
+        description: "Unresolved errors per project, each one click from a task.",
+        children: [
+          /* @__PURE__ */ jsxs11(Chip, { children: [
+            status.organization,
+            host ? ` \xB7 ${host}` : ""
+          ] }),
+          lastLoaded && /* @__PURE__ */ jsxs11(Muted5, { children: [
+            "synced ",
+            timeAgo(new Date(lastLoaded).toISOString())
+          ] }),
+          /* @__PURE__ */ jsx11(
+            Button6,
+            {
+              size: "large",
+              loading,
+              onClick: () => void load(),
+              children: "refresh"
+            }
+          ),
+          /* @__PURE__ */ jsx11(
+            Button6,
+            {
+              size: "large",
+              href: `${status.baseUrl}/organizations/${status.organization}/issues/`,
+              target: "_blank",
+              rel: "noreferrer",
+              children: "open in Sentry \u2197"
+            }
+          )
+        ]
+      }
+    ),
     /* @__PURE__ */ jsxs11(Body, { children: [
       /* @__PURE__ */ jsx11(
         SentrySidebar,
