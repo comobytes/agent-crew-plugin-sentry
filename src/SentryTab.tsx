@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Drawer, Input, Segmented, Select, message } from 'antd';
 import styled from 'styled-components';
 import type { WebPluginContext } from '@comobytes/agent-crew-sdk/web';
+import { PageHeader } from './PageHeader';
 import { Chip, timeAgo } from './SentryBits';
 import { SentryDetail } from './SentryDetail';
 import { SentryGroup } from './SentryGroup';
@@ -28,15 +29,6 @@ const Header = styled.header`
   flex-wrap: wrap;
   gap: 8px 16px;
   align-items: center;
-`;
-const Command = styled.code`
-  display: block;
-  width: 100%;
-  color: ${({ theme }) => theme.token.colorTextTertiary};
-`;
-const Title = styled.h2`
-  margin: 0;
-  font-size: 16px;
 `;
 const Spacer = styled.span`
   flex: 1;
@@ -289,7 +281,16 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   const commitSearch = () => setQ(qDraft.trim());
 
   if (!status) return null;
-  if (!status.configured) return <SetupState reason={status.error} />;
+  if (!status.configured) return (
+    <Page>
+      <PageHeader
+        command="agent-crew --plugin --sentry"
+        title="Sentry"
+        description="Unresolved errors per project, each one click from a task."
+      />
+      <SetupState reason={status.error} />
+    </Page>
+  );
 
   const unresolved = projects.reduce((n, p) => n + (p.unresolved ?? 0), 0) || Object.values(hits).reduce((n, h) => n + h, 0);
   const host = status.baseUrl ? new URL(status.baseUrl).host : '';
@@ -308,8 +309,11 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   return (
     <Page>
       <Header>
-        <Command>$ sentry issues --org {status.organization} --unresolved</Command>
-        <Title>Sentry. errors · {unresolved} unresolved · {projects.length || status.projects.length} projects</Title>
+        <PageHeader
+          command="agent-crew --plugin --sentry"
+          title="Sentry"
+          description={`Unresolved errors per project, each one click from a task · ${unresolved} unresolved · ${projects.length || status.projects.length} projects`}
+        />
         <Spacer />
         <Chip>{status.organization}{host ? ` · ${host}` : ''}</Chip>
         {lastLoaded && <Muted>synced {timeAgo(new Date(lastLoaded).toISOString())}</Muted>}
