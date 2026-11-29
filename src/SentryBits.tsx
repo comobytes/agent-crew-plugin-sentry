@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 import type { GlobalToken } from 'antd/es/theme/interface';
+import { Chip, type ChipTone } from '@comobytes/agent-crew-ui/Chip';
 import { toSparkPoints } from './sentry.view';
 import type { SentryIssue } from './sentry.types';
 
@@ -8,35 +9,11 @@ const LEVEL_COLOR = { fatal: 'magenta', error: 'red', warning: 'orange', info: '
 /** The colour of a level; levels the filter does not list read as muted. */
 export const levelColor = (token: GlobalToken, level: string): string => token[LEVEL_COLOR[level as keyof typeof LEVEL_COLOR] ?? 'colorTextTertiary'];
 
-/** The app's filled, tinted chip: 12% of the color as fill, 25% as border. */
-const Pill = styled.span<{ $color?: string }>`
-  display: inline-block;
-  padding: 0 6px;
-  border: 1px solid ${({ $color, theme }) => ($color ? `color-mix(in srgb, ${$color} 25%, transparent)` : theme.token.colorBorder)};
-  border-radius: var(--ac-radius-chip, 3px);
-  background: ${({ $color, theme }) => ($color ? `color-mix(in srgb, ${$color} 12%, transparent)` : theme.token.colorFillTertiary)};
-  color: ${({ $color, theme }) => $color ?? theme.token.colorTextSecondary};
-  font-size: 11px;
-  line-height: 18px;
-  white-space: nowrap;
-`;
-
-export const Chip = Pill;
+const LEVEL_TONE: Record<string, ChipTone> = { fatal: 'violet', error: 'red', warning: 'amber', info: 'blue' };
 
 type LevelTagProps = { level: string };
 
-export const LevelTag = ({ level }: LevelTagProps) => <LevelPill $level={level}>{level}</LevelPill>;
-
-const LevelPill = styled.span<{ $level: string }>`
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: var(--ac-radius-chip, 3px);
-  background: ${({ $level, theme }) => levelColor(theme.token, $level)};
-  color: ${({ theme }) => theme.token.colorBgBase};
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 18px;
-`;
+export const LevelTag = ({ level }: LevelTagProps) => <Chip tone={LEVEL_TONE[level] ?? 'muted'}>{level}</Chip>;
 
 export const LevelBar = styled.span<{ $level: string }>`
   align-self: stretch;
