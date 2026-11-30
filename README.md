@@ -1,6 +1,6 @@
 # Sentry plugin
 
-An [Agent Crew](https://github.com/bedux/agent-crew) plugin for Sentry: pull unresolved issues into Agent Crew and start a task from one, so agents can investigate and fix real production errors. **Read-only** (`readOnly: true`): the plugin only sends `GET` requests. It never resolves, assigns or comments.
+An [Agent Crew](https://github.com/comobytes/agent-crew) plugin for Sentry: pull unresolved issues into Agent Crew and start a task from one, so agents can investigate and fix real production errors. **Read-only** (`readOnly: true`): the plugin only sends `GET` requests. It never resolves, assigns or comments.
 
 ## What it adds
 
