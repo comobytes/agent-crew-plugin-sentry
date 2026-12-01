@@ -14,7 +14,7 @@ var CONTEXT_RADIUS = 2;
 var CONTEXT_FRAMES = 6;
 var MAX_CRUMBS = 30;
 var MAX_RUNS = 500;
-var PERIODS = ["1h", "24h", "7d", "14d"];
+var PERIODS = ["24h", "14d"];
 var SORTS = ["date", "freq", "user", "new"];
 var DEFAULT_PERIOD = "24h";
 var isRaw = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -92,6 +92,7 @@ var toSortFromInput = (v) => {
   const s = String(v ?? "").trim();
   return SORTS.includes(s) ? s : "date";
 };
+var toEnvironmentsFromInput = (v) => [...new Set([v].flat().flatMap((one) => toEnvironmentFromInput(one) ?? []))];
 var toEnvironmentFromInput = (v) => {
   const s = String(v ?? "").trim();
   if (!s) return void 0;
@@ -284,7 +285,7 @@ var ALLOWED = [
   new RegExp(`^/api/0/organizations/${SEG}/projects/$`),
   new RegExp(`^/api/0/organizations/${SEG}/environments/$`),
   new RegExp(`^/api/0/organizations/${SEG}/shortids/[A-Za-z0-9_-]+/$`),
-  new RegExp(`^/api/0/projects/${SEG}/${SEG}/issues/$`),
+  new RegExp(`^/api/0/organizations/${SEG}/issues/$`),
   /^\/api\/0\/issues\/\d+\/$/,
   /^\/api\/0\/issues\/\d+\/events\/latest\/$/
 ];
@@ -309,7 +310,7 @@ var toErrorFromResponse = (status, headers, detail) => {
 async function get(conn, path, query) {
   if (!ALLOWED.some((re) => re.test(path))) throw new Error(`Refusing to request ${path}`);
   const url = new URL(`${conn.baseUrl}${path}`);
-  for (const [k, v] of Object.entries(query)) url.searchParams.set(k, String(v));
+  for (const [k, v] of Object.entries(query)) for (const one of [v].flat()) url.searchParams.append(k, String(one));
   let res;
   try {
     res = await globalThis.fetch(url, {
@@ -395,12 +396,14 @@ function createSentryService(repo, getSettings) {
     return { projects: all.slice(0, MAX_PROJECTS), truncated: !!cursor || all.length > MAX_PROJECTS };
   };
   const listOne = async (c, project, f, cursor, limit = PAGE_SIZE) => {
-    const res = await repo.json(c, `/api/0/projects/${c.org}/${project}/issues/`, {
+    const res = await repo.json(c, `/api/0/organizations/${c.org}/issues/`, {
+      project,
       query: `is:unresolved${f.q ? ` ${f.q}` : ""}`,
       limit,
       statsPeriod: f.period,
+      groupStatsPeriod: f.period,
       sort: f.sort,
-      ...f.environment ? { environment: f.environment } : {},
+      ...f.environments.length ? { environment: f.environments } : {},
       ...cursor ? { cursor } : {}
     });
     return { issues: fromRawListToIssues(res.data), next: res.nextCursor, hits: res.hits };
@@ -409,7 +412,7 @@ function createSentryService(repo, getSettings) {
     q: toSearchTextFromInput(o.q),
     period: toPeriodFromInput(o.period),
     sort: toSortFromInput(o.sort),
-    environment: toEnvironmentFromInput(o.environment)
+    environments: toEnvironmentsFromInput(o.environment)
   });
   return {
     /** Never throws: a problem with the setup is reported in `error` so the tab can explain it. */
@@ -464,7 +467,7 @@ function createSentryService(repo, getSettings) {
       return { environments: [...new Set(names)].sort() };
     },
     /**
-     * Unresolved issues of one project, or of the configured projects (every project when none is set), newest first.
+     * Unresolved issues of the projects asked for, or of the configured projects (every project when none is set), newest first.
      * A project that fails is reported in `errors`; the others still list. `anyProject` lets the agent tool search a
      * project that is not in the settings.
      */
@@ -475,12 +478,15 @@ function createSentryService(repo, getSettings) {
       const cursor = toCursorFromInput(o.cursor);
       let targets = configured;
       let cut2 = false;
-      if (o.project) {
-        const wanted = toSlugFromInput(o.project);
-        if (!wanted) throw new Error(`"${o.project}" is not a project slug`);
-        const known = configured.find((p) => p.toLowerCase() === wanted.toLowerCase());
-        if (configured.length && !known && !anyProject) throw new Error(`${wanted} is not in the project list of the Sentry plugin settings`);
-        targets = [known ?? wanted];
+      const asked = [o.project ?? []].flat().filter(Boolean);
+      if (asked.length) {
+        targets = [...new Set(asked.map((one) => {
+          const wanted = toSlugFromInput(one);
+          if (!wanted) throw new Error(`"${one}" is not a project slug`);
+          const known = configured.find((p) => p.toLowerCase() === wanted.toLowerCase());
+          if (configured.length && !known && !anyProject) throw new Error(`${wanted} is not in the project list of the Sentry plugin settings`);
+          return known ?? wanted;
+        }))].slice(0, MAX_READ_PROJECTS);
       } else if (!targets.length) {
         const all = (await orgProjects(c)).projects.map((p) => p.slug);
         cut2 = all.length > MAX_READ_PROJECTS;
@@ -548,7 +554,7 @@ function createSentryService(repo, getSettings) {
 // src/server.ts
 var toFilters = (q) => ({
   q: toQueryString(q.get("q")),
-  environment: toQueryString(q.get("environment")),
+  environment: q.getAll("environment"),
   period: toQueryString(q.get("period")),
   sort: toQueryString(q.get("sort"))
 });
@@ -560,7 +566,7 @@ var createSentryPlugin = (repo) => {
       getSettings = () => ctx.settings.get();
       const sentry = createSentryService(repo, () => ctx.settings.get());
       ctx.router.get("/status", () => sentry.status()).get("/projects", (req) => sentry.projects(toFilters(req.query))).get("/environments", () => sentry.environments()).get("/issues", (req) => sentry.list({
-        project: toQueryString(req.query.get("project")),
+        project: req.query.getAll("project"),
         cursor: toQueryString(req.query.get("cursor")),
         ...toFilters(req.query)
       })).get("/issue", (req) => sentry.issue(req.query.get("ref"))).get("/runs", () => ({ runs: fromRunsToRunStates(ctx.runs.list()) }));
@@ -568,13 +574,13 @@ var createSentryPlugin = (repo) => {
       ctx.agentTools.add(
         {
           name: "search_issues",
-          description: 'Search unresolved Sentry issues (production errors). Use it to find errors related to the task. Searches the projects set in the plugin settings unless you pass project. The query uses Sentry search syntax, e.g. "TypeError", "level:fatal" or "release:1.2.3".',
+          description: 'Search unresolved Sentry issues (production errors). Use it to find errors related to the task. Searches errors seen in the last 14 days, in the projects set in the plugin settings unless you pass project. The query uses Sentry search syntax, e.g. "TypeError", "level:fatal" or "release:1.2.3".',
           input: {
             query: { type: "string", description: "Words or Sentry search filters; empty lists the most recently seen", optional: true },
             project: { type: "string", description: "Project slug to search instead of the configured ones", optional: true }
           },
           handler: async (args) => {
-            const r = await sentry.list({ project: toQueryString(args.project), q: toQueryString(args.query) }, true);
+            const r = await sentry.list({ project: toQueryString(args.project), q: toQueryString(args.query), period: "14d" }, true);
             const lines = r.issues.map(toLineFromIssue);
             if (r.errors.length) lines.push("", ...r.errors.map((e) => `Could not read ${e.project}: ${e.message}`));
             if (r.nextCursor || r.truncated) lines.push("", "There are more results; narrow the query or pass a project.");

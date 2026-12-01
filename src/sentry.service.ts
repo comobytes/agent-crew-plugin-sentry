@@ -1,6 +1,6 @@
 import {
   fromRawEventToEvent, fromRawIssueToIssue, fromRawListToIssues, fromRawListToProjects, toBaseUrlFromInput, toCursorFromInput,
-  toEnvironmentFromInput, toOrganizationFromSetting, toPeriodFromInput, toProjectsFromSetting, toRefFromInput, toRepoMapFromSetting,
+  toEnvironmentsFromInput, toOrganizationFromSetting, toPeriodFromInput, toProjectsFromSetting, toRefFromInput, toRepoMapFromSetting,
   toSearchTextFromInput, toSkillMapFromSetting, toSlugFromInput, toSortFromInput,
 } from './sentry.mappers.js';
 import type { SentryConn, SentryRepository } from './sentry.repository.js';
@@ -16,8 +16,9 @@ const MAX_READ_PROJECTS = 20;
 const PROJECT_CONCURRENCY = 4;
 
 type Settings = Record<string, string | number | boolean | undefined>;
-type Filters = { q: string; period: string; sort: string; environment?: string };
-export type ListOptions = { project?: string; q?: string; cursor?: string; environment?: string; period?: string; sort?: string };
+type Filters = { q: string; period: string; sort: string; environments: string[] };
+/** No project or environment (or an empty list) means all of them. */
+export type ListOptions = { project?: string | string[]; q?: string; cursor?: string; environment?: string | string[]; period?: string; sort?: string };
 
 const SORTERS: Record<string, (a: SentryIssue, b: SentryIssue) => number> = {
   date: (a, b) => b.lastSeen.localeCompare(a.lastSeen),
@@ -60,14 +61,16 @@ export function createSentryService(repo: SentryRepository, getSettings: () => S
   };
 
   const listOne = async (c: SentryConn & { org: string }, project: string, f: Filters, cursor?: string, limit = PAGE_SIZE) => {
-    const res = await repo.json(c, `/api/0/projects/${c.org}/${project}/issues/`, {
-      query: `is:unresolved${f.q ? ` ${f.q}` : ''}`, limit, statsPeriod: f.period, sort: f.sort,
-      ...(f.environment ? { environment: f.environment } : {}), ...(cursor ? { cursor } : {}),
+    // The organization endpoint, because the project one filters by only one environment. `statsPeriod` filters the
+    // list by time; `groupStatsPeriod` is the period of each issue's chart.
+    const res = await repo.json(c, `/api/0/organizations/${c.org}/issues/`, {
+      project, query: `is:unresolved${f.q ? ` ${f.q}` : ''}`, limit, statsPeriod: f.period, groupStatsPeriod: f.period, sort: f.sort,
+      ...(f.environments.length ? { environment: f.environments } : {}), ...(cursor ? { cursor } : {}),
     });
     return { issues: fromRawListToIssues(res.data), next: res.nextCursor, hits: res.hits };
   };
   const toFilters = (o: ListOptions): Filters => ({
-    q: toSearchTextFromInput(o.q), period: toPeriodFromInput(o.period), sort: toSortFromInput(o.sort), environment: toEnvironmentFromInput(o.environment),
+    q: toSearchTextFromInput(o.q), period: toPeriodFromInput(o.period), sort: toSortFromInput(o.sort), environments: toEnvironmentsFromInput(o.environment),
   });
 
   return {
@@ -121,7 +124,7 @@ export function createSentryService(repo: SentryRepository, getSettings: () => S
     },
 
     /**
-     * Unresolved issues of one project, or of the configured projects (every project when none is set), newest first.
+     * Unresolved issues of the projects asked for, or of the configured projects (every project when none is set), newest first.
      * A project that fails is reported in `errors`; the others still list. `anyProject` lets the agent tool search a
      * project that is not in the settings.
      */
@@ -132,12 +135,15 @@ export function createSentryService(repo: SentryRepository, getSettings: () => S
       const cursor = toCursorFromInput(o.cursor);
       let targets = configured;
       let cut = false;
-      if (o.project) {
-        const wanted = toSlugFromInput(o.project);
-        if (!wanted) throw new Error(`"${o.project}" is not a project slug`);
-        const known = configured.find((p) => p.toLowerCase() === wanted.toLowerCase());
-        if (configured.length && !known && !anyProject) throw new Error(`${wanted} is not in the project list of the Sentry plugin settings`);
-        targets = [known ?? wanted];
+      const asked = [o.project ?? []].flat().filter(Boolean);
+      if (asked.length) {
+        targets = [...new Set(asked.map((one) => {
+          const wanted = toSlugFromInput(one);
+          if (!wanted) throw new Error(`"${one}" is not a project slug`);
+          const known = configured.find((p) => p.toLowerCase() === wanted.toLowerCase());
+          if (configured.length && !known && !anyProject) throw new Error(`${wanted} is not in the project list of the Sentry plugin settings`);
+          return known ?? wanted;
+        }))].slice(0, MAX_READ_PROJECTS);
       } else if (!targets.length) {
         const all = (await orgProjects(c)).projects.map((p) => p.slug);
         cut = all.length > MAX_READ_PROJECTS;

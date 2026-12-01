@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Drawer, Segmented, Select, type InputRef } from 'antd';
 import styled from 'styled-components';
+import { DownOutlined } from '@ant-design/icons';
 import { Banner } from '@comobytes/agent-crew-ui/Banner';
 import { Button } from '@comobytes/agent-crew-ui/Button';
 import { Chip } from '@comobytes/agent-crew-ui/Chip';
@@ -21,7 +22,7 @@ import { FALLBACK_SKILLS, type SentryCtx, type SkillInfo } from './sentry.host';
 import { toDraftFromIssue, toDraftFromIssues, toSkillOptions, toSkillTaskFromIssue, toTriageTaskFromProject } from './sentry.mappers';
 import { readDefaultSkill, writeDefaultSkill } from './sentry.prefs';
 import type { SentryEnvironmentsResult, SentryIssue, SentryIssueResult, SentryListResult, SentryProject, SentryProjectsResult, SentryRunsResult, SentryRunState, SentryStatus } from './sentry.types';
-import { DEFAULT_LEVELS, filterByLevels, groupByProject, PERIOD_OPTIONS, ROWS_SHOWN, SORT_OPTIONS, toRepoForProject } from './sentry.view';
+import { DEFAULT_LEVELS, filterByLevels, groupByProject, PERIOD_OPTIONS, ROWS_SHOWN, SORT_OPTIONS, toDefaultEnvironments, toRepoForProject } from './sentry.view';
 
 const MORE_ROWS = 20;
 const TRIAGE_SKILL = 'sentry-daily-triage';
@@ -33,6 +34,29 @@ const Page = styled.div`
 const Muted = styled.span`
   color: ${COLOR.muted};
   font-size: 12px;
+`;
+const Actions = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+`;
+/** Stretched, so the organization chip is as high as the button next to it. */
+const AccountRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+  justify-content: flex-end;
+  /* The large chip has the height of a default button; this one is large. */
+  & > span { height: auto; }
+`;
+const SyncRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
 `;
 const Body = styled.div`
   display: grid;
@@ -69,13 +93,17 @@ const Bulk = styled.div`
 /** What a skill run is about: some issues, or a whole project. */
 type Pending = { skill: string; issues: SentryIssue[]; project?: string };
 
-const toParams = (f: { q: string; environment: string; period: string; sort: string }, extra: Record<string, string | undefined> = {}) => {
+type TabFilters = { q: string; environments: string[]; period: string; sort: string };
+
+/** Several projects or environments are repeated parameters. */
+const toParams = (f: TabFilters, projectSlugs: string[] = [], cursor?: string) => {
   const p = new URLSearchParams();
   if (f.q) p.set('q', f.q);
-  if (f.environment) p.set('environment', f.environment);
+  for (const e of f.environments) p.append('environment', e);
   p.set('period', f.period);
   p.set('sort', f.sort);
-  for (const [k, v] of Object.entries(extra)) if (v) p.set(k, v);
+  for (const slug of projectSlugs) p.append('project', slug);
+  if (cursor) p.set('cursor', cursor);
   return p;
 };
 
@@ -90,9 +118,9 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   const [projects, setProjects] = useState<SentryProject[]>([]);
   const [environments, setEnvironments] = useState<string[]>([]);
   const [envReady, setEnvReady] = useState(false);
-  const [project, setProject] = useState<string | undefined>();
+  const [pickedProjects, setPickedProjects] = useState<string[]>([]);
   const [levels, setLevels] = useState<string[]>(DEFAULT_LEVELS);
-  const [environment, setEnvironment] = useState('');
+  const [pickedEnvironments, setPickedEnvironments] = useState<string[]>([]);
   const [period, setPeriod] = useState('24h');
   const [sort, setSort] = useState('date');
   const [q, setQ] = useState('');
@@ -114,13 +142,13 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   const [skills, setSkills] = useState<SkillInfo[]>(FALLBACK_SKILLS);
   const [pending, setPending] = useState<Pending | null>(null);
   const [launching, setLaunching] = useState<string[]>([]);
-  const [seenIn7d, setSeenIn7d] = useState<number | undefined>();
+  const [seenIn14d, setSeenIn14d] = useState<number | undefined>();
   /** Answers of an older request are dropped: only the latest request may change the list. */
   const request = useRef(0);
   const searchRef = useRef<InputRef>(null);
   const toast = useToast();
 
-  const filters = useMemo(() => ({ q, environment, period, sort }), [q, environment, period, sort]);
+  const filters = useMemo(() => ({ q, environments: pickedEnvironments, period, sort }), [q, pickedEnvironments, period, sort]);
   const ready = !!status?.configured;
 
   const load = useCallback(async () => {
@@ -128,7 +156,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
     setLoading(true);
     setFailure(null);
     try {
-      const r = await ctx.api<SentryListResult>(`/issues?${toParams(filters, { project })}`);
+      const r = await ctx.api<SentryListResult>(`/issues?${toParams(filters, pickedProjects)}`);
       if (mine !== request.current) return;
       setIssues(r.issues);
       setErrors(r.errors);
@@ -143,7 +171,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
     } finally {
       if (mine === request.current) setLoading(false);
     }
-  }, [ctx, filters, project]);
+  }, [ctx, filters, pickedProjects]);
 
   const loadRuns = useCallback(() => {
     ctx.api<SentryRunsResult>('/runs').then((r) => setRuns(r.runs)).catch(() => undefined);
@@ -154,7 +182,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   useEffect(() => {
     if (!ready) return;
     ctx.api<SentryEnvironmentsResult>('/environments')
-      .then((r) => { setEnvironments(r.environments); if (r.environments.includes('production')) setEnvironment('production'); })
+      .then((r) => { setEnvironments(r.environments); setPickedEnvironments(toDefaultEnvironments(r.environments)); })
       .catch(() => undefined)
       .finally(() => setEnvReady(true));
     loadRuns();
@@ -174,12 +202,12 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   const empty = ready && envReady && !loading && !failure && !filtered.length;
 
   useEffect(() => {
-    setSeenIn7d(undefined);
-    if (!empty || period === '7d') return;
-    ctx.api<SentryListResult>(`/issues?${toParams({ ...filters, period: '7d' }, { project })}`)
-      .then((r) => setSeenIn7d(Object.values(r.hits).reduce((n, h) => n + h, 0) || r.issues.length))
+    setSeenIn14d(undefined);
+    if (!empty || period === '14d') return;
+    ctx.api<SentryListResult>(`/issues?${toParams({ ...filters, period: '14d' }, pickedProjects)}`)
+      .then((r) => setSeenIn14d(Object.values(r.hits).reduce((n, h) => n + h, 0) || r.issues.length))
       .catch(() => undefined);
-  }, [empty, ctx, filters, period, project]);
+  }, [empty, ctx, filters, period, pickedProjects]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -246,7 +274,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
     }
   };
 
-  /** ▶ with a default skill runs it at once when the repo is known; otherwise it asks. */
+  /** The task button with a default skill runs it at once when the repo is known; otherwise it asks. */
   const handleSkill = (skill: string, picked: SentryIssue[], direct = false) => {
     const repo = repoFor(picked[0].project.slug);
     if (direct && repo) void execute(skill, picked, repo);
@@ -260,7 +288,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
     if (!cursor || loadingMore.includes(slug)) return;
     setLoadingMore((cur) => [...cur, slug]);
     try {
-      const r = await ctx.api<SentryListResult>(`/issues?${toParams(filters, { project: slug, cursor })}`);
+      const r = await ctx.api<SentryListResult>(`/issues?${toParams(filters, [slug], cursor)}`);
       setIssues((cur) => [...cur, ...r.issues.filter((i) => !cur.some((c) => c.id === i.id))]);
       setCursors((cur) => { const next = { ...cur }; if (r.nextCursor) next[slug] = r.nextCursor; else delete next[slug]; return next; });
     } catch (e) {
@@ -312,31 +340,37 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
         title="Sentry"
         description="Unresolved errors per project, each one click from a task."
       >
-        <Chip>{status.organization}{host ? ` · ${host}` : ''}</Chip>
-        {lastLoaded && <Muted>synced {timeAgo(new Date(lastLoaded).toISOString())}</Muted>}
-        <Button
-          size="large"
-          busy={loading}
-          onClick={() => void load()}
-        >refresh</Button>
-        <Button
-          size="large"
-          href={`${status.baseUrl}/organizations/${status.organization}/issues/`}
-          target="_blank"
-          rel="noreferrer"
-        >open in Sentry ↗</Button>
+        <Actions>
+          <AccountRow>
+            <Chip large>{status.organization}{host ? ` · ${host}` : ''}</Chip>
+            <Button
+              size="large"
+              href={`${status.baseUrl}/organizations/${status.organization}/issues/`}
+              target="_blank"
+              rel="noreferrer"
+            >open in Sentry ↗</Button>
+          </AccountRow>
+          <SyncRow>
+            {lastLoaded && <Muted>synced {timeAgo(new Date(lastLoaded).toISOString())}</Muted>}
+            <Button
+              size="large"
+              busy={loading}
+              onClick={() => void load()}
+            >resync</Button>
+          </SyncRow>
+        </Actions>
       </PageHeader>
       <Body>
         <SentrySidebar
           projects={projects}
-          project={project}
+          picked={pickedProjects}
           levels={levels}
           issues={issues}
-          environment={environment}
+          pickedEnvironments={pickedEnvironments}
           environments={environments}
-          onProject={setProject}
+          onProjects={setPickedProjects}
           onLevels={setLevels}
-          onEnvironment={setEnvironment}
+          onEnvironments={setPickedEnvironments}
         />
         <Main>
           <Toolbar>
@@ -376,7 +410,9 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
                   <Button
                     size="small"
                     disabled={disabled}
-                  >run skill on {checked.length} ▾</Button>
+                    icon={<DownOutlined />}
+                    iconPlacement="end"
+                  >run skill on {checked.length}</Button>
 )}
               </SkillDropdown>
               <Button
@@ -410,15 +446,15 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
           {loading && !issues.length && <LoadingRows />}
           {empty && (
             <EmptyState
-              project={project}
+              projects={pickedProjects}
               period={period}
-              seenIn7d={seenIn7d}
-              onSevenDays={() => setPeriod('7d')}
-              onAllProjects={() => setProject(undefined)}
+              seenIn14d={seenIn14d}
+              onFourteenDays={() => setPeriod('14d')}
+              onAllProjects={() => setPickedProjects([])}
             />
           )}
           {groups.map((g) => {
-            const visible = shown[g.slug] ?? (project ? 25 : ROWS_SHOWN);
+            const visible = shown[g.slug] ?? (pickedProjects.length === 1 ? 25 : ROWS_SHOWN);
             const rows = g.issues.slice(0, visible);
             const total = hits[g.slug] ?? g.issues.length;
             const triageKey = `triage:${g.slug}`;
@@ -428,7 +464,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
               <SentryGroup
                 key={g.slug}
                 group={g}
-                environment={environment}
+                environment={pickedEnvironments.join(', ')}
                 hits={total}
                 open={!closed.includes(g.slug)}
                 hidden={Math.max(0, total - rows.length)}

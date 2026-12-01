@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { Skeleton, Tabs } from 'antd';
 import styled from 'styled-components';
+import { DownOutlined, RightCircleOutlined } from '@ant-design/icons';
 import { Banner } from '@comobytes/agent-crew-ui/Banner';
 import { Button } from '@comobytes/agent-crew-ui/Button';
 import { COLOR, MONO, RADIUS } from '@comobytes/agent-crew-ui/theme/tokens';
@@ -201,6 +202,7 @@ export const SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }: Se
         <Button
           kind="primary"
           size="small"
+          icon={<RightCircleOutlined />}
           disabled={!ctx.newTask || (!result && !error)}
           onClick={() => onTask(issue, event, result?.eventError ?? error ?? undefined)}
         >
@@ -215,7 +217,9 @@ export const SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }: Se
             <Button
               size="small"
               disabled={disabled}
-            >run skill ▾</Button>
+              icon={<DownOutlined />}
+              iconPlacement="end"
+            >run skill</Button>
 )}
         </SkillDropdown>
         {issue.url && <Button
