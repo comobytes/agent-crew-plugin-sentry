@@ -7,7 +7,7 @@ import { sentryRepository, type SentryRepository } from './sentry.repository.js'
 import { createSentryService } from './sentry.service.js';
 
 const toFilters = (q: URLSearchParams) => ({
-  q: toQueryString(q.get('q')), environment: toQueryString(q.get('environment')), period: toQueryString(q.get('period')), sort: toQueryString(q.get('sort')),
+  q: toQueryString(q.get('q')), environment: q.getAll('environment'), period: toQueryString(q.get('period')), sort: toQueryString(q.get('sort')),
 });
 
 const toQueryString = (v: unknown): string | undefined => (v === undefined || v === null || v === '' ? undefined : String(v));
@@ -25,7 +25,7 @@ export const createSentryPlugin = (repo: SentryRepository) => {
         .get('/projects', (req) => sentry.projects(toFilters(req.query)))
         .get('/environments', () => sentry.environments())
         .get('/issues', (req) => sentry.list({
-          project: toQueryString(req.query.get('project')), cursor: toQueryString(req.query.get('cursor')), ...toFilters(req.query),
+          project: req.query.getAll('project'), cursor: toQueryString(req.query.get('cursor')), ...toFilters(req.query),
         }))
         .get('/issue', (req) => sentry.issue(req.query.get('ref')))
       // What was started from each issue (by the link label), so a row shows running / done and nothing starts twice.
@@ -37,13 +37,13 @@ export const createSentryPlugin = (repo: SentryRepository) => {
       ctx.agentTools.add(
         {
           name: 'search_issues',
-          description: 'Search unresolved Sentry issues (production errors). Use it to find errors related to the task. Searches the projects set in the plugin settings unless you pass project. The query uses Sentry search syntax, e.g. "TypeError", "level:fatal" or "release:1.2.3".',
+          description: 'Search unresolved Sentry issues (production errors). Use it to find errors related to the task. Searches errors seen in the last 14 days, in the projects set in the plugin settings unless you pass project. The query uses Sentry search syntax, e.g. "TypeError", "level:fatal" or "release:1.2.3".',
           input: {
             query: { type: 'string', description: 'Words or Sentry search filters; empty lists the most recently seen', optional: true },
             project: { type: 'string', description: 'Project slug to search instead of the configured ones', optional: true },
           },
           handler: async (args) => {
-            const r = await sentry.list({ project: toQueryString(args.project), q: toQueryString(args.query) }, true);
+            const r = await sentry.list({ project: toQueryString(args.project), q: toQueryString(args.query), period: '14d' }, true);
             const lines = r.issues.map(toLineFromIssue);
             if (r.errors.length) lines.push('', ...r.errors.map((e) => `Could not read ${e.project}: ${e.message}`));
             if (r.nextCursor || r.truncated) lines.push('', 'There are more results; narrow the query or pass a project.');

@@ -4,9 +4,16 @@ import type { SentryIssue } from './sentry.types.js';
 export const LEVELS = ['fatal', 'error', 'warning', 'info'] as const;
 /** Info is off until asked for. */
 export const DEFAULT_LEVELS: string[] = ['fatal', 'error', 'warning'];
-export const PERIOD_OPTIONS = ['1h', '24h', '7d', '14d'] as const;
+export const PERIOD_OPTIONS = ['24h', '14d'] as const;
 export const SORT_OPTIONS = [{ value: 'date', label: 'last seen' }, { value: 'freq', label: 'events' }, { value: 'user', label: 'users' }, { value: 'new', label: 'first seen' }];
 export const ROWS_SHOWN = 5;
+
+/** Tried in this order when the tab opens: projects name their production environment differently. */
+const PRODUCTION_NAMES = ['production', 'prod'];
+export const toDefaultEnvironments = (all: string[]): string[] => all.filter((e) => PRODUCTION_NAMES.includes(e.toLowerCase()));
+
+/** Adds or removes one value of a multi-select filter. */
+export const toToggled = (picked: string[], value: string): string[] => (picked.includes(value) ? picked.filter((p) => p !== value) : [...picked, value]);
 
 export const countLevels = (issues: SentryIssue[]): Record<string, number> => {
   const out: Record<string, number> = {};

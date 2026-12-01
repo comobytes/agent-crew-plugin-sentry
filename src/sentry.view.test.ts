@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { rawIssue } from './fixtures.testutil.js';
 import { fromRawIssueToIssue } from './sentry.mappers.js';
-import { countLevels, DEFAULT_LEVELS, filterByLevels, groupByProject, splitSkills, toFailureKind, toSparkPoints } from './sentry.view.js';
+import { countLevels, DEFAULT_LEVELS, filterByLevels, groupByProject, splitSkills, toFailureKind, toSparkPoints, toDefaultEnvironments, toToggled } from './sentry.view.js';
 
 const issues = [
   fromRawIssueToIssue(rawIssue(1, { level: 'fatal' })),
@@ -41,4 +41,14 @@ test('toFailureKind tells the three Sentry problems apart', () => {
 test('toSparkPoints scales to the box, highest value at the top; fewer than two values draw nothing', () => {
   assert.equal(toSparkPoints([1], 10, 10), '');
   assert.equal(toSparkPoints([0, 4, 2], 20, 11), '0,10 10,1 20,5.5');
+});
+
+test('the tab starts on every environment that means production, however it is named', () => {
+  assert.deepEqual(toDefaultEnvironments(['prod', 'Production', 'staging', 'preprod']), ['prod', 'Production']);
+  assert.deepEqual(toDefaultEnvironments(['staging']), []);
+});
+
+test('a filter value is added or removed', () => {
+  assert.deepEqual(toToggled(['a'], 'b'), ['a', 'b']);
+  assert.deepEqual(toToggled(['a', 'b'], 'a'), ['b']);
 });

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Tooltip } from 'antd';
 import styled from 'styled-components';
+import { DownOutlined, RightCircleOutlined, RightOutlined } from '@ant-design/icons';
 import { Button } from '@comobytes/agent-crew-ui/Button';
 import { CardFrame } from '@comobytes/agent-crew-ui/Card';
 import { CHIP_TONES, type ChipTone } from '@comobytes/agent-crew-ui/Chip';
@@ -80,7 +81,7 @@ export const SentryGroup = ({ group, environment, hits, open, hidden, loadingMor
         aria-expanded={open}
         onClick={onToggle}
       >
-        <span aria-hidden>{open ? '▾' : '▸'}</span>
+        {open ? <DownOutlined aria-hidden="true" /> : <RightOutlined aria-hidden="true" />}
         <Tile $tone={toProjectTone(group.slug)}>{group.name.slice(0, 2)}</Tile>
         <strong>{group.name}</strong>
         <Meta>{[group.platform, environment].filter(Boolean).join(' · ')}</Meta>
@@ -89,11 +90,12 @@ export const SentryGroup = ({ group, environment, hits, open, hidden, loadingMor
       <Tooltip title={triage.reason}>
         <Button
           size="small"
+          icon={<RightCircleOutlined />}
           busy={triage.busy}
           disabled={!triage.enabled}
           onClick={onTriage}
         >
-          ⚡ triage project
+          triage project
         </Button>
       </Tooltip>
     </Head>

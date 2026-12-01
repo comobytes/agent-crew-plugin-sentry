@@ -282,7 +282,7 @@ var SentryNewTask = ({ ctx, open, linked, onPick, onClear }) => {
     ctx.api("/status").then(async (s) => {
       setStatus(s);
       if (s.configured) {
-        const r2 = await ctx.api("/issues").catch((e) => {
+        const r2 = await ctx.api("/issues?period=14d").catch((e) => {
           setError(e.message);
           return null;
         });
@@ -367,23 +367,19 @@ var SentryNewTask = ({ ctx, open, linked, onPick, onClear }) => {
 const __shared_react_10 = globalThis.__AGENT_CREW__.shared["react"];
 const { useCallback, useEffect: useEffect5, useMemo: useMemo2, useRef: useRef3, useState: useState5 } = __shared_react_10;
 const __shared_antd_11 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Drawer, Segmented, Select: Select2 } = __shared_antd_11;
+const { Drawer, Segmented, Select } = __shared_antd_11;
 const __shared_styled_components_12 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const styled24 = __shared_styled_components_12.default ?? __shared_styled_components_12;
-
-// node_modules/@comobytes/agent-crew-ui/dist/components/Banner.js
-const __shared_react_jsx_runtime_13 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx3, jsxs: _jsxs2 } = __shared_react_jsx_runtime_13;
+const styled25 = __shared_styled_components_12.default ?? __shared_styled_components_12;
 
 // node_modules/@ant-design/icons/es/components/Context.js
-const __shared_react_14 = globalThis.__AGENT_CREW__.shared["react"];
-const { createContext } = __shared_react_14;
+const __shared_react_13 = globalThis.__AGENT_CREW__.shared["react"];
+const { createContext } = __shared_react_13;
 var IconContext = /* @__PURE__ */ createContext({});
 var Context_default = IconContext;
 
 // node_modules/@ant-design/icons/es/components/AntdIconLight.js
-const __shared_react_15 = globalThis.__AGENT_CREW__.shared["react"];
-const React3 = __shared_react_15;
+const __shared_react_14 = globalThis.__AGENT_CREW__.shared["react"];
+const React3 = __shared_react_14;
 
 // node_modules/clsx/dist/clsx.mjs
 function r(e) {
@@ -401,13 +397,13 @@ function clsx() {
 }
 
 // node_modules/@ant-design/icons/es/components/IconBase.js
-const __shared_react_16 = globalThis.__AGENT_CREW__.shared["react"];
-const React2 = __shared_react_16;
+const __shared_react_15 = globalThis.__AGENT_CREW__.shared["react"];
+const React2 = __shared_react_15;
 
 // node_modules/@ant-design/icons/es/renderUtils.js
-const __shared_react_17 = globalThis.__AGENT_CREW__.shared["react"];
-const React = __shared_react_17.default ?? __shared_react_17;
-const { useContext, useEffect: useEffect2 } = __shared_react_17;
+const __shared_react_16 = globalThis.__AGENT_CREW__.shared["react"];
+const React = __shared_react_16.default ?? __shared_react_16;
+const { useContext, useEffect: useEffect2 } = __shared_react_16;
 
 // node_modules/@ant-design/icons/es/cssUtils.js
 var APPEND_ORDER = "data-rc-order";
@@ -790,8 +786,8 @@ if (true) {
 var AntdIconLight_default = Icon;
 
 // node_modules/@ant-design/icons/es/icons/CheckOutlined.js
-const __shared_react_18 = globalThis.__AGENT_CREW__.shared["react"];
-const React4 = __shared_react_18;
+const __shared_react_17 = globalThis.__AGENT_CREW__.shared["react"];
+const React4 = __shared_react_17;
 
 // node_modules/@ant-design/icons-svg/es/asn/CheckOutlined.js
 var CheckOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M912 190h-69.9c-9.8 0-19.1 4.5-25.1 12.2L404.7 724.5 207 474a32 32 0 00-25.1-12.2H112c-6.7 0-10.4 7.7-6.3 12.9l273.9 347c12.8 16.2 37.4 16.2 50.3 0l488.4-618.9c4.1-5.1.4-12.8-6.3-12.8z" } }] }, "name": "check", "theme": "outlined" };
@@ -823,8 +819,8 @@ if (true) {
 var CheckOutlined_default2 = RefIcon;
 
 // node_modules/@ant-design/icons/es/icons/CloseCircleOutlined.js
-const __shared_react_19 = globalThis.__AGENT_CREW__.shared["react"];
-const React5 = __shared_react_19;
+const __shared_react_18 = globalThis.__AGENT_CREW__.shared["react"];
+const React5 = __shared_react_18;
 
 // node_modules/@ant-design/icons-svg/es/asn/CloseCircleOutlined.js
 var CloseCircleOutlined = { "icon": { "tag": "svg", "attrs": { "fill-rule": "evenodd", "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M512 64c247.4 0 448 200.6 448 448S759.4 960 512 960 64 759.4 64 512 264.6 64 512 64zm0 76c-205.4 0-372 166.6-372 372s166.6 372 372 372 372-166.6 372-372-166.6-372-372-372zm128.01 198.83c.03 0 .05.01.09.06l45.02 45.01a.2.2 0 01.05.09.12.12 0 010 .07c0 .02-.01.04-.05.08L557.25 512l127.87 127.86a.27.27 0 01.05.06v.02a.12.12 0 010 .07c0 .03-.01.05-.05.09l-45.02 45.02a.2.2 0 01-.09.05.12.12 0 01-.07 0c-.02 0-.04-.01-.08-.05L512 557.25 384.14 685.12c-.04.04-.06.05-.08.05a.12.12 0 01-.07 0c-.03 0-.05-.01-.09-.05l-45.02-45.02a.2.2 0 01-.05-.09.12.12 0 010-.07c0-.02.01-.04.06-.08L466.75 512 338.88 384.14a.27.27 0 01-.05-.06l-.01-.02a.12.12 0 010-.07c0-.03.01-.05.05-.09l45.02-45.02a.2.2 0 01.09-.05.12.12 0 01.07 0c.02 0 .04.01.08.06L512 466.75l127.86-127.86c.04-.05.06-.06.08-.06a.12.12 0 01.07 0z" } }] }, "name": "close-circle", "theme": "outlined" };
@@ -856,8 +852,8 @@ if (true) {
 var CloseCircleOutlined_default2 = RefIcon2;
 
 // node_modules/@ant-design/icons/es/icons/CloseOutlined.js
-const __shared_react_20 = globalThis.__AGENT_CREW__.shared["react"];
-const React6 = __shared_react_20;
+const __shared_react_19 = globalThis.__AGENT_CREW__.shared["react"];
+const React6 = __shared_react_19;
 
 // node_modules/@ant-design/icons-svg/es/asn/CloseOutlined.js
 var CloseOutlined = { "icon": { "tag": "svg", "attrs": { "fill-rule": "evenodd", "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M799.86 166.31c.02 0 .04.02.08.06l57.69 57.7c.04.03.05.05.06.08a.12.12 0 010 .06c0 .03-.02.05-.06.09L569.93 512l287.7 287.7c.04.04.05.06.06.09a.12.12 0 010 .07c0 .02-.02.04-.06.08l-57.7 57.69c-.03.04-.05.05-.07.06a.12.12 0 01-.07 0c-.03 0-.05-.02-.09-.06L512 569.93l-287.7 287.7c-.04.04-.06.05-.09.06a.12.12 0 01-.07 0c-.02 0-.04-.02-.08-.06l-57.69-57.7c-.04-.03-.05-.05-.06-.07a.12.12 0 010-.07c0-.03.02-.05.06-.09L454.07 512l-287.7-287.7c-.04-.04-.05-.06-.06-.09a.12.12 0 010-.07c0-.02.02-.04.06-.08l57.7-57.69c.03-.04.05-.05.07-.06a.12.12 0 01.07 0c.03 0 .05.02.09.06L512 454.07l287.7-287.7c.04-.04.06-.05.09-.06a.12.12 0 01.07 0z" } }] }, "name": "close", "theme": "outlined" };
@@ -888,15 +884,15 @@ if (true) {
 }
 var CloseOutlined_default2 = RefIcon3;
 
-// node_modules/@ant-design/icons/es/icons/InfoCircleOutlined.js
-const __shared_react_21 = globalThis.__AGENT_CREW__.shared["react"];
-const React7 = __shared_react_21;
+// node_modules/@ant-design/icons/es/icons/DownOutlined.js
+const __shared_react_20 = globalThis.__AGENT_CREW__.shared["react"];
+const React7 = __shared_react_20;
 
-// node_modules/@ant-design/icons-svg/es/asn/InfoCircleOutlined.js
-var InfoCircleOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" } }, { "tag": "path", "attrs": { "d": "M464 336a48 48 0 1096 0 48 48 0 10-96 0zm72 112h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V456c0-4.4-3.6-8-8-8z" } }] }, "name": "info-circle", "theme": "outlined" };
-var InfoCircleOutlined_default = InfoCircleOutlined;
+// node_modules/@ant-design/icons-svg/es/asn/DownOutlined.js
+var DownOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M884 256h-75c-5.1 0-9.9 2.5-12.9 6.6L512 654.2 227.9 262.6c-3-4.1-7.8-6.6-12.9-6.6h-75c-6.5 0-10.3 7.4-6.5 12.7l352.6 486.1c12.8 17.6 39 17.6 51.7 0l352.6-486.1c3.9-5.3.1-12.7-6.4-12.7z" } }] }, "name": "down", "theme": "outlined" };
+var DownOutlined_default = DownOutlined;
 
-// node_modules/@ant-design/icons/es/icons/InfoCircleOutlined.js
+// node_modules/@ant-design/icons/es/icons/DownOutlined.js
 function _extends5() {
   _extends5 = Object.assign ? Object.assign.bind() : function(target) {
     for (var i = 1; i < arguments.length; i++) {
@@ -911,25 +907,25 @@ function _extends5() {
   };
   return _extends5.apply(this, arguments);
 }
-var InfoCircleOutlined2 = (props, ref) => /* @__PURE__ */ React7.createElement(AntdIconLight_default, _extends5({}, props, {
+var DownOutlined2 = (props, ref) => /* @__PURE__ */ React7.createElement(AntdIconLight_default, _extends5({}, props, {
   ref,
-  icon: InfoCircleOutlined_default
+  icon: DownOutlined_default
 }));
-var RefIcon4 = /* @__PURE__ */ React7.forwardRef(InfoCircleOutlined2);
+var RefIcon4 = /* @__PURE__ */ React7.forwardRef(DownOutlined2);
 if (true) {
-  RefIcon4.displayName = "InfoCircleOutlined";
+  RefIcon4.displayName = "DownOutlined";
 }
-var InfoCircleOutlined_default2 = RefIcon4;
+var DownOutlined_default2 = RefIcon4;
 
-// node_modules/@ant-design/icons/es/icons/SearchOutlined.js
-const __shared_react_22 = globalThis.__AGENT_CREW__.shared["react"];
-const React8 = __shared_react_22;
+// node_modules/@ant-design/icons/es/icons/InfoCircleOutlined.js
+const __shared_react_21 = globalThis.__AGENT_CREW__.shared["react"];
+const React8 = __shared_react_21;
 
-// node_modules/@ant-design/icons-svg/es/asn/SearchOutlined.js
-var SearchOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z" } }] }, "name": "search", "theme": "outlined" };
-var SearchOutlined_default = SearchOutlined;
+// node_modules/@ant-design/icons-svg/es/asn/InfoCircleOutlined.js
+var InfoCircleOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" } }, { "tag": "path", "attrs": { "d": "M464 336a48 48 0 1096 0 48 48 0 10-96 0zm72 112h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V456c0-4.4-3.6-8-8-8z" } }] }, "name": "info-circle", "theme": "outlined" };
+var InfoCircleOutlined_default = InfoCircleOutlined;
 
-// node_modules/@ant-design/icons/es/icons/SearchOutlined.js
+// node_modules/@ant-design/icons/es/icons/InfoCircleOutlined.js
 function _extends6() {
   _extends6 = Object.assign ? Object.assign.bind() : function(target) {
     for (var i = 1; i < arguments.length; i++) {
@@ -944,25 +940,25 @@ function _extends6() {
   };
   return _extends6.apply(this, arguments);
 }
-var SearchOutlined2 = (props, ref) => /* @__PURE__ */ React8.createElement(AntdIconLight_default, _extends6({}, props, {
+var InfoCircleOutlined2 = (props, ref) => /* @__PURE__ */ React8.createElement(AntdIconLight_default, _extends6({}, props, {
   ref,
-  icon: SearchOutlined_default
+  icon: InfoCircleOutlined_default
 }));
-var RefIcon5 = /* @__PURE__ */ React8.forwardRef(SearchOutlined2);
+var RefIcon5 = /* @__PURE__ */ React8.forwardRef(InfoCircleOutlined2);
 if (true) {
-  RefIcon5.displayName = "SearchOutlined";
+  RefIcon5.displayName = "InfoCircleOutlined";
 }
-var SearchOutlined_default2 = RefIcon5;
+var InfoCircleOutlined_default2 = RefIcon5;
 
-// node_modules/@ant-design/icons/es/icons/WarningOutlined.js
-const __shared_react_23 = globalThis.__AGENT_CREW__.shared["react"];
-const React9 = __shared_react_23;
+// node_modules/@ant-design/icons/es/icons/MoreOutlined.js
+const __shared_react_22 = globalThis.__AGENT_CREW__.shared["react"];
+const React9 = __shared_react_22;
 
-// node_modules/@ant-design/icons-svg/es/asn/WarningOutlined.js
-var WarningOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M464 720a48 48 0 1096 0 48 48 0 10-96 0zm16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8zm475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48zm-783.5-27.9L512 239.9l339.8 588.2H172.2z" } }] }, "name": "warning", "theme": "outlined" };
-var WarningOutlined_default = WarningOutlined;
+// node_modules/@ant-design/icons-svg/es/asn/MoreOutlined.js
+var MoreOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M456 231a56 56 0 10112 0 56 56 0 10-112 0zm0 280a56 56 0 10112 0 56 56 0 10-112 0zm0 280a56 56 0 10112 0 56 56 0 10-112 0z" } }] }, "name": "more", "theme": "outlined" };
+var MoreOutlined_default = MoreOutlined;
 
-// node_modules/@ant-design/icons/es/icons/WarningOutlined.js
+// node_modules/@ant-design/icons/es/icons/MoreOutlined.js
 function _extends7() {
   _extends7 = Object.assign ? Object.assign.bind() : function(target) {
     for (var i = 1; i < arguments.length; i++) {
@@ -977,19 +973,153 @@ function _extends7() {
   };
   return _extends7.apply(this, arguments);
 }
-var WarningOutlined2 = (props, ref) => /* @__PURE__ */ React9.createElement(AntdIconLight_default, _extends7({}, props, {
+var MoreOutlined2 = (props, ref) => /* @__PURE__ */ React9.createElement(AntdIconLight_default, _extends7({}, props, {
+  ref,
+  icon: MoreOutlined_default
+}));
+var RefIcon6 = /* @__PURE__ */ React9.forwardRef(MoreOutlined2);
+if (true) {
+  RefIcon6.displayName = "MoreOutlined";
+}
+var MoreOutlined_default2 = RefIcon6;
+
+// node_modules/@ant-design/icons/es/icons/RightCircleOutlined.js
+const __shared_react_23 = globalThis.__AGENT_CREW__.shared["react"];
+const React10 = __shared_react_23;
+
+// node_modules/@ant-design/icons-svg/es/asn/RightCircleOutlined.js
+var RightCircleOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M666.7 505.5l-246-178A8 8 0 00408 334v46.9c0 10.2 4.9 19.9 13.2 25.9L566.6 512 421.2 617.2c-8.3 6-13.2 15.6-13.2 25.9V690c0 6.5 7.4 10.3 12.7 6.5l246-178c4.4-3.2 4.4-9.8 0-13z" } }, { "tag": "path", "attrs": { "d": "M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z" } }] }, "name": "right-circle", "theme": "outlined" };
+var RightCircleOutlined_default = RightCircleOutlined;
+
+// node_modules/@ant-design/icons/es/icons/RightCircleOutlined.js
+function _extends8() {
+  _extends8 = Object.assign ? Object.assign.bind() : function(target) {
+    for (var i = 1; i < arguments.length; i++) {
+      var source = arguments[i];
+      for (var key in source) {
+        if (Object.prototype.hasOwnProperty.call(source, key)) {
+          target[key] = source[key];
+        }
+      }
+    }
+    return target;
+  };
+  return _extends8.apply(this, arguments);
+}
+var RightCircleOutlined2 = (props, ref) => /* @__PURE__ */ React10.createElement(AntdIconLight_default, _extends8({}, props, {
+  ref,
+  icon: RightCircleOutlined_default
+}));
+var RefIcon7 = /* @__PURE__ */ React10.forwardRef(RightCircleOutlined2);
+if (true) {
+  RefIcon7.displayName = "RightCircleOutlined";
+}
+var RightCircleOutlined_default2 = RefIcon7;
+
+// node_modules/@ant-design/icons/es/icons/RightOutlined.js
+const __shared_react_24 = globalThis.__AGENT_CREW__.shared["react"];
+const React11 = __shared_react_24;
+
+// node_modules/@ant-design/icons-svg/es/asn/RightOutlined.js
+var RightOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M765.7 486.8L314.9 134.7A7.97 7.97 0 00302 141v77.3c0 4.9 2.3 9.6 6.1 12.6l360 281.1-360 281.1c-3.9 3-6.1 7.7-6.1 12.6V883c0 6.7 7.7 10.4 12.9 6.3l450.8-352.1a31.96 31.96 0 000-50.4z" } }] }, "name": "right", "theme": "outlined" };
+var RightOutlined_default = RightOutlined;
+
+// node_modules/@ant-design/icons/es/icons/RightOutlined.js
+function _extends9() {
+  _extends9 = Object.assign ? Object.assign.bind() : function(target) {
+    for (var i = 1; i < arguments.length; i++) {
+      var source = arguments[i];
+      for (var key in source) {
+        if (Object.prototype.hasOwnProperty.call(source, key)) {
+          target[key] = source[key];
+        }
+      }
+    }
+    return target;
+  };
+  return _extends9.apply(this, arguments);
+}
+var RightOutlined2 = (props, ref) => /* @__PURE__ */ React11.createElement(AntdIconLight_default, _extends9({}, props, {
+  ref,
+  icon: RightOutlined_default
+}));
+var RefIcon8 = /* @__PURE__ */ React11.forwardRef(RightOutlined2);
+if (true) {
+  RefIcon8.displayName = "RightOutlined";
+}
+var RightOutlined_default2 = RefIcon8;
+
+// node_modules/@ant-design/icons/es/icons/SearchOutlined.js
+const __shared_react_25 = globalThis.__AGENT_CREW__.shared["react"];
+const React12 = __shared_react_25;
+
+// node_modules/@ant-design/icons-svg/es/asn/SearchOutlined.js
+var SearchOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M909.6 854.5L649.9 594.8C690.2 542.7 712 479 712 412c0-80.2-31.3-155.4-87.9-212.1-56.6-56.7-132-87.9-212.1-87.9s-155.5 31.3-212.1 87.9C143.2 256.5 112 331.8 112 412c0 80.1 31.3 155.5 87.9 212.1C256.5 680.8 331.8 712 412 712c67 0 130.6-21.8 182.7-62l259.7 259.6a8.2 8.2 0 0011.6 0l43.6-43.5a8.2 8.2 0 000-11.6zM570.4 570.4C528 612.7 471.8 636 412 636s-116-23.3-158.4-65.6C211.3 528 188 471.8 188 412s23.3-116.1 65.6-158.4C296 211.3 352.2 188 412 188s116.1 23.2 158.4 65.6S636 352.2 636 412s-23.3 116.1-65.6 158.4z" } }] }, "name": "search", "theme": "outlined" };
+var SearchOutlined_default = SearchOutlined;
+
+// node_modules/@ant-design/icons/es/icons/SearchOutlined.js
+function _extends10() {
+  _extends10 = Object.assign ? Object.assign.bind() : function(target) {
+    for (var i = 1; i < arguments.length; i++) {
+      var source = arguments[i];
+      for (var key in source) {
+        if (Object.prototype.hasOwnProperty.call(source, key)) {
+          target[key] = source[key];
+        }
+      }
+    }
+    return target;
+  };
+  return _extends10.apply(this, arguments);
+}
+var SearchOutlined2 = (props, ref) => /* @__PURE__ */ React12.createElement(AntdIconLight_default, _extends10({}, props, {
+  ref,
+  icon: SearchOutlined_default
+}));
+var RefIcon9 = /* @__PURE__ */ React12.forwardRef(SearchOutlined2);
+if (true) {
+  RefIcon9.displayName = "SearchOutlined";
+}
+var SearchOutlined_default2 = RefIcon9;
+
+// node_modules/@ant-design/icons/es/icons/WarningOutlined.js
+const __shared_react_26 = globalThis.__AGENT_CREW__.shared["react"];
+const React13 = __shared_react_26;
+
+// node_modules/@ant-design/icons-svg/es/asn/WarningOutlined.js
+var WarningOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M464 720a48 48 0 1096 0 48 48 0 10-96 0zm16-304v184c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V416c0-4.4-3.6-8-8-8h-48c-4.4 0-8 3.6-8 8zm475.7 440l-416-720c-6.2-10.7-16.9-16-27.7-16s-21.6 5.3-27.7 16l-416 720C56 877.4 71.4 904 96 904h832c24.6 0 40-26.6 27.7-48zm-783.5-27.9L512 239.9l339.8 588.2H172.2z" } }] }, "name": "warning", "theme": "outlined" };
+var WarningOutlined_default = WarningOutlined;
+
+// node_modules/@ant-design/icons/es/icons/WarningOutlined.js
+function _extends11() {
+  _extends11 = Object.assign ? Object.assign.bind() : function(target) {
+    for (var i = 1; i < arguments.length; i++) {
+      var source = arguments[i];
+      for (var key in source) {
+        if (Object.prototype.hasOwnProperty.call(source, key)) {
+          target[key] = source[key];
+        }
+      }
+    }
+    return target;
+  };
+  return _extends11.apply(this, arguments);
+}
+var WarningOutlined2 = (props, ref) => /* @__PURE__ */ React13.createElement(AntdIconLight_default, _extends11({}, props, {
   ref,
   icon: WarningOutlined_default
 }));
-var RefIcon6 = /* @__PURE__ */ React9.forwardRef(WarningOutlined2);
+var RefIcon10 = /* @__PURE__ */ React13.forwardRef(WarningOutlined2);
 if (true) {
-  RefIcon6.displayName = "WarningOutlined";
+  RefIcon10.displayName = "WarningOutlined";
 }
-var WarningOutlined_default2 = RefIcon6;
+var WarningOutlined_default2 = RefIcon10;
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/Banner.js
-const __shared_styled_components_24 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { styled: styled4 } = __shared_styled_components_24;
+const __shared_react_jsx_runtime_27 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx3, jsxs: _jsxs2 } = __shared_react_jsx_runtime_27;
+const __shared_styled_components_28 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { styled: styled4 } = __shared_styled_components_28;
 var TONES = {
   warn: { fg: COLOR.warn, bg: COLOR.tintAmberBg, line: COLOR.tintAmberLine, icon: _jsx3(WarningOutlined_default2, {}), name: "Warning" },
   bad: { fg: COLOR.bad, bg: COLOR.tintRedBg, line: COLOR.tintRedLine, icon: _jsx3(CloseCircleOutlined_default2, {}), name: "Error" },
@@ -1030,10 +1160,10 @@ var Actions = styled4.div`
 var Banner = ({ tone, title, children, actions, live = false }) => _jsxs2(Box, { $tone: tone, role: live ? tone === "bad" ? "alert" : "status" : void 0, children: [_jsx3(Icon2, { $tone: tone, role: "img", "aria-label": TONES[tone].name, children: TONES[tone].icon }), _jsxs2(Text, { children: [_jsx3(Title, { $tone: tone, children: title }), children && _jsx3(Line, { children })] }), actions && _jsx3(Actions, { children: actions })] });
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/Chip.js
-const __shared_react_jsx_runtime_25 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx4 } = __shared_react_jsx_runtime_25;
-const __shared_styled_components_26 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { css: css2, styled: styled5 } = __shared_styled_components_26;
+const __shared_react_jsx_runtime_29 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx4 } = __shared_react_jsx_runtime_29;
+const __shared_styled_components_30 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { css: css2, styled: styled5 } = __shared_styled_components_30;
 var CHIP_TONES = {
   accent: { fg: COLOR.primary, bg: COLOR.tintAccentBg, line: COLOR.tintAccentLine },
   blue: { fg: COLOR.blue, bg: COLOR.tintBlueBg, line: COLOR.tintBlueLine },
@@ -1065,10 +1195,10 @@ var Box2 = styled5.span`
 var Chip = ({ tone = "neutral", title, large = false, children }) => _jsx4(Box2, { $tone: tone, $large: large, title, children });
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/PageHeader.js
-const __shared_react_jsx_runtime_27 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx5, jsxs: _jsxs3 } = __shared_react_jsx_runtime_27;
-const __shared_styled_components_28 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { styled: styled6 } = __shared_styled_components_28;
+const __shared_react_jsx_runtime_31 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx5, jsxs: _jsxs3 } = __shared_react_jsx_runtime_31;
+const __shared_styled_components_32 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { styled: styled6 } = __shared_styled_components_32;
 var Bar = styled6.header`
   display: flex;
   flex-wrap: wrap;
@@ -1106,28 +1236,28 @@ var Description = styled6.p`
 var PageHeader = ({ command, title, description, children }) => _jsxs3(Bar, { children: [_jsxs3(Titles, { children: [_jsxs3(Prompt, { children: ["$ ", command] }), _jsxs3(H1, { children: [title, _jsx5("span", { "aria-hidden": "true", children: "." })] }), description && _jsx5(Description, { children: description })] }), children && _jsx5(Actions2, { children })] });
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/SearchInput.js
-const __shared_react_jsx_runtime_29 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx7 } = __shared_react_jsx_runtime_29;
-const __shared_react_30 = globalThis.__AGENT_CREW__.shared["react"];
-const { forwardRef: forwardRef10, useImperativeHandle, useRef: useRef2 } = __shared_react_30;
-const __shared_antd_31 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Input } = __shared_antd_31;
+const __shared_react_jsx_runtime_33 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx7 } = __shared_react_jsx_runtime_33;
+const __shared_react_34 = globalThis.__AGENT_CREW__.shared["react"];
+const { forwardRef: forwardRef14, useImperativeHandle, useRef: useRef2 } = __shared_react_34;
+const __shared_antd_35 = globalThis.__AGENT_CREW__.shared["antd"];
+const { Input } = __shared_antd_35;
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/IconButton.js
-const __shared_react_jsx_runtime_32 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx6 } = __shared_react_jsx_runtime_32;
-const __shared_react_33 = globalThis.__AGENT_CREW__.shared["react"];
-const { forwardRef: forwardRef9 } = __shared_react_33;
-const __shared_styled_components_34 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { styled: styled7 } = __shared_styled_components_34;
+const __shared_react_jsx_runtime_36 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx6 } = __shared_react_jsx_runtime_36;
+const __shared_react_37 = globalThis.__AGENT_CREW__.shared["react"];
+const { forwardRef: forwardRef13 } = __shared_react_37;
+const __shared_styled_components_38 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { styled: styled7 } = __shared_styled_components_38;
 var Square = styled7(Button)`
   &.ant-btn.ant-btn:not(:disabled) { ${({ $tone }) => $tone && `color: ${$tone === "accent" ? COLOR.primary : COLOR.bad};`} }
 `;
-var IconButton = forwardRef9(({ label, icon, size = 32, tone, ...rest }, ref) => _jsx6(Square, { ...rest, ref, size: size === 24 ? "small" : "middle", $tone: tone, icon, "aria-label": label }));
+var IconButton = forwardRef13(({ label, icon, size = 32, tone, ...rest }, ref) => _jsx6(Square, { ...rest, ref, size: size === 24 ? "small" : "middle", $tone: tone, icon, "aria-label": label }));
 IconButton.displayName = "IconButton";
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/SearchInput.js
-var SearchInput = forwardRef10(({ value, onValue, hint, ...rest }, ref) => {
+var SearchInput = forwardRef14(({ value, onValue, hint, ...rest }, ref) => {
   const input = useRef2(null);
   useImperativeHandle(ref, () => input.current, []);
   const clear = () => {
@@ -1139,12 +1269,12 @@ var SearchInput = forwardRef10(({ value, onValue, hint, ...rest }, ref) => {
 SearchInput.displayName = "SearchInput";
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/useToast.js
-const __shared_react_jsx_runtime_35 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx8 } = __shared_react_jsx_runtime_35;
-const __shared_react_36 = globalThis.__AGENT_CREW__.shared["react"];
-const { useMemo } = __shared_react_36;
-const __shared_antd_37 = globalThis.__AGENT_CREW__.shared["antd"];
-const { App } = __shared_antd_37;
+const __shared_react_jsx_runtime_39 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx8 } = __shared_react_jsx_runtime_39;
+const __shared_react_40 = globalThis.__AGENT_CREW__.shared["react"];
+const { useMemo } = __shared_react_40;
+const __shared_antd_41 = globalThis.__AGENT_CREW__.shared["antd"];
+const { App } = __shared_antd_41;
 var useToast = () => {
   const { notification } = App.useApp();
   return useMemo(() => {
@@ -1162,15 +1292,18 @@ var useToast = () => {
 };
 
 // src/SentryBits.tsx
-const __shared_styled_components_38 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const styled8 = __shared_styled_components_38.default ?? __shared_styled_components_38;
+const __shared_styled_components_42 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const styled8 = __shared_styled_components_42.default ?? __shared_styled_components_42;
 
 // src/sentry.view.ts
 var LEVELS = ["fatal", "error", "warning", "info"];
 var DEFAULT_LEVELS = ["fatal", "error", "warning"];
-var PERIOD_OPTIONS = ["1h", "24h", "7d", "14d"];
+var PERIOD_OPTIONS = ["24h", "14d"];
 var SORT_OPTIONS = [{ value: "date", label: "last seen" }, { value: "freq", label: "events" }, { value: "user", label: "users" }, { value: "new", label: "first seen" }];
 var ROWS_SHOWN = 5;
+var PRODUCTION_NAMES = ["production", "prod"];
+var toDefaultEnvironments = (all) => all.filter((e) => PRODUCTION_NAMES.includes(e.toLowerCase()));
+var toToggled = (picked, value) => picked.includes(value) ? picked.filter((p) => p !== value) : [...picked, value];
 var countLevels = (issues) => {
   const out = {};
   for (const i of issues) out[i.level] = (out[i.level] ?? 0) + 1;
@@ -1210,8 +1343,8 @@ var toSparkPoints = (values, w, h) => {
 var toRepoForProject = (repos, slug) => repos?.[slug.toLowerCase()];
 
 // src/SentryBits.tsx
-const __shared_react_jsx_runtime_39 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { Fragment, jsx: jsx2, jsxs: jsxs2 } = __shared_react_jsx_runtime_39;
+const __shared_react_jsx_runtime_43 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { Fragment, jsx: jsx2, jsxs: jsxs2 } = __shared_react_jsx_runtime_43;
 var LEVEL_TONE = { fatal: "violet", error: "red", warning: "amber", info: "blue" };
 var toLevelTone = (level) => LEVEL_TONE[level] ?? "muted";
 var LevelTag = ({ level }) => /* @__PURE__ */ jsx2(Chip, { tone: toLevelTone(level), children: level });
@@ -1276,22 +1409,22 @@ var IssueFlags = ({ issue }) => /* @__PURE__ */ jsxs2(Fragment, { children: [
 ] });
 
 // src/SentryDetail.tsx
-const __shared_react_40 = globalThis.__AGENT_CREW__.shared["react"];
-const { Fragment: Fragment2, useEffect: useEffect3, useState: useState3 } = __shared_react_40;
-const __shared_antd_41 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Skeleton, Tabs } = __shared_antd_41;
-const __shared_styled_components_42 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const styled10 = __shared_styled_components_42.default ?? __shared_styled_components_42;
+const __shared_react_44 = globalThis.__AGENT_CREW__.shared["react"];
+const { Fragment: Fragment2, useEffect: useEffect3, useState: useState3 } = __shared_react_44;
+const __shared_antd_45 = globalThis.__AGENT_CREW__.shared["antd"];
+const { Skeleton, Tabs } = __shared_antd_45;
+const __shared_styled_components_46 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const styled10 = __shared_styled_components_46.default ?? __shared_styled_components_46;
 
 // src/SentrySkillMenu.tsx
-const __shared_react_43 = globalThis.__AGENT_CREW__.shared["react"];
-const { useState: useState2 } = __shared_react_43;
-const __shared_antd_44 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Dropdown, Input: Input2, Tooltip } = __shared_antd_44;
-const __shared_styled_components_45 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const styled9 = __shared_styled_components_45.default ?? __shared_styled_components_45;
-const __shared_react_jsx_runtime_46 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: jsx3, jsxs: jsxs3 } = __shared_react_jsx_runtime_46;
+const __shared_react_47 = globalThis.__AGENT_CREW__.shared["react"];
+const { useState: useState2 } = __shared_react_47;
+const __shared_antd_48 = globalThis.__AGENT_CREW__.shared["antd"];
+const { Dropdown, Input: Input2, Tooltip } = __shared_antd_48;
+const __shared_styled_components_49 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const styled9 = __shared_styled_components_49.default ?? __shared_styled_components_49;
+const __shared_react_jsx_runtime_50 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: jsx3, jsxs: jsxs3 } = __shared_react_jsx_runtime_50;
 var OTHER_SHOWN = 6;
 var Panel = styled9.div`
   width: 280px;
@@ -1400,8 +1533,8 @@ var SkillDropdown = ({ skills, enabled, onPick, children }) => {
 };
 
 // src/SentryDetail.tsx
-const __shared_react_jsx_runtime_47 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { Fragment: Fragment3, jsx: jsx4, jsxs: jsxs4 } = __shared_react_jsx_runtime_47;
+const __shared_react_jsx_runtime_51 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { Fragment: Fragment3, jsx: jsx4, jsxs: jsxs4 } = __shared_react_jsx_runtime_51;
 var Stack = styled10.div`
   display: grid;
   gap: 12px;
@@ -1593,6 +1726,7 @@ var SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }) => {
         {
           kind: "primary",
           size: "small",
+          icon: /* @__PURE__ */ jsx4(RightCircleOutlined_default2, {}),
           disabled: !ctx.newTask || !result && !error,
           onClick: () => onTask(issue, event, result?.eventError ?? error ?? void 0),
           children: "start task"
@@ -1609,7 +1743,9 @@ var SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }) => {
             {
               size: "small",
               disabled,
-              children: "run skill \u25BE"
+              icon: /* @__PURE__ */ jsx4(DownOutlined_default2, {}),
+              iconPlacement: "end",
+              children: "run skill"
             }
           )
         }
@@ -1654,24 +1790,24 @@ var SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }) => {
 };
 
 // src/SentryGroup.tsx
-const __shared_antd_48 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Tooltip: Tooltip2 } = __shared_antd_48;
-const __shared_styled_components_49 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const styled14 = __shared_styled_components_49.default ?? __shared_styled_components_49;
+const __shared_antd_52 = globalThis.__AGENT_CREW__.shared["antd"];
+const { Tooltip: Tooltip2 } = __shared_antd_52;
+const __shared_styled_components_53 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const styled15 = __shared_styled_components_53.default ?? __shared_styled_components_53;
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/Card.js
-const __shared_react_jsx_runtime_50 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx10, jsxs: _jsxs5 } = __shared_react_jsx_runtime_50;
-const __shared_react_51 = globalThis.__AGENT_CREW__.shared["react"];
-const { useId } = __shared_react_51;
-const __shared_styled_components_52 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { styled: styled12 } = __shared_styled_components_52;
+const __shared_react_jsx_runtime_54 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx10, jsxs: _jsxs5 } = __shared_react_jsx_runtime_54;
+const __shared_react_55 = globalThis.__AGENT_CREW__.shared["react"];
+const { useId } = __shared_react_55;
+const __shared_styled_components_56 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { styled: styled12 } = __shared_styled_components_56;
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/SectionTitle.js
-const __shared_react_jsx_runtime_53 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx9, jsxs: _jsxs4 } = __shared_react_jsx_runtime_53;
-const __shared_styled_components_54 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { styled: styled11 } = __shared_styled_components_54;
+const __shared_react_jsx_runtime_57 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx9, jsxs: _jsxs4 } = __shared_react_jsx_runtime_57;
+const __shared_styled_components_58 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { styled: styled11 } = __shared_styled_components_58;
 var Row = styled11.span`
   display: inline-flex;
   flex-wrap: wrap;
@@ -1707,105 +1843,151 @@ var Body = styled12.div`
 `;
 
 // src/SentrySidebar.tsx
-const __shared_antd_55 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Checkbox, Select } = __shared_antd_55;
-const __shared_styled_components_56 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const styled13 = __shared_styled_components_56.default ?? __shared_styled_components_56;
-const __shared_react_jsx_runtime_57 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: jsx5, jsxs: jsxs5 } = __shared_react_jsx_runtime_57;
+const __shared_antd_59 = globalThis.__AGENT_CREW__.shared["antd"];
+const { Checkbox } = __shared_antd_59;
+const __shared_styled_components_60 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const styled14 = __shared_styled_components_60.default ?? __shared_styled_components_60;
+
+// src/SentryTogglePills.tsx
+const __shared_styled_components_61 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const styled13 = __shared_styled_components_61.default ?? __shared_styled_components_61;
+const __shared_react_jsx_runtime_62 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: jsx5, jsxs: jsxs5 } = __shared_react_jsx_runtime_62;
+var Row2 = styled13.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid ${COLOR.line};
+  border-radius: ${RADIUS.card};
+  background: ${COLOR.panel};
+`;
+var Pill = styled13.label`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid ${({ $on }) => $on ? COLOR.tintAccentLine : COLOR.lineStrong};
+  border-radius: 999px;
+  background: ${({ $on }) => $on ? COLOR.tintAccentBg : "transparent"};
+  color: ${({ $on }) => $on ? COLOR.primary : COLOR.text2};
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  &:focus-within { outline: 2px solid ${COLOR.primary}; outline-offset: 2px; }
+  & > input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  & em { font-style: normal; color: ${COLOR.muted}; }
+`;
+var Dot = styled13.span`
+  color: ${({ $color }) => $color};
+`;
+var TogglePills = ({ label, options }) => /* @__PURE__ */ jsx5(
+  Row2,
+  {
+    role: "group",
+    "aria-label": label,
+    children: options.map((o) => /* @__PURE__ */ jsxs5(
+      Pill,
+      {
+        $on: o.on,
+        children: [
+          /* @__PURE__ */ jsx5(
+            "input",
+            {
+              type: "checkbox",
+              checked: o.on,
+              onChange: o.onSelect
+            }
+          ),
+          /* @__PURE__ */ jsx5(
+            Dot,
+            {
+              $color: o.dot ?? (o.on ? COLOR.primary : COLOR.muted),
+              "aria-hidden": "true",
+              children: "\u25CF"
+            }
+          ),
+          o.label,
+          " ",
+          o.count !== void 0 && /* @__PURE__ */ jsx5("em", { children: o.count })
+        ]
+      },
+      o.key
+    ))
+  }
+);
+
+// src/SentrySidebar.tsx
+const __shared_react_jsx_runtime_63 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: jsx6, jsxs: jsxs6 } = __shared_react_jsx_runtime_63;
 var TONES2 = ["blue", "violet", "accent", "cyan"];
 var toProjectTone = (slug) => {
   let h = 0;
   for (const ch of slug) h = h * 31 + ch.charCodeAt(0) >>> 0;
   return TONES2[h % TONES2.length];
 };
-var Side = styled13.aside`
+var Side = styled14.aside`
   display: grid;
   align-content: start;
   gap: 16px;
   min-width: 0;
 `;
-var Title3 = styled13.div`
+var Title3 = styled14.div`
   margin-bottom: 8px;
 `;
-var Item2 = styled13.button`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  width: 100%;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: ${RADIUS.control};
-  background: ${({ $active }) => $active ? COLOR.panelActive : "transparent"};
-  color: ${({ $active }) => $active ? COLOR.primary : COLOR.text2};
-  font: inherit;
-  font-weight: ${({ $active }) => $active ? 700 : 400};
-  text-align: left;
-  cursor: pointer;
-  &:hover { color: ${COLOR.primary}; }
-`;
-var Mark = styled13.span`
-  width: 8px;
-  height: 8px;
-  border-radius: ${RADIUS.chip};
-  background: ${({ $tone }) => CHIP_TONES[$tone].fg};
-`;
-var Count = styled13.span`
+var Count = styled14.span`
   margin-left: auto;
   color: ${COLOR.muted};
   font-size: 12px;
 `;
-var LevelRow = styled13.div`
+var LevelRow = styled14.div`
   display: flex;
   gap: 8px;
   align-items: center;
 `;
-var Hint2 = styled13.div`
+var Hint2 = styled14.div`
   padding: 4px 10px 0;
   color: ${COLOR.muted};
   font-size: 11px;
 `;
-var SentrySidebar = ({ projects, project, levels, issues, environment, environments, onProject, onLevels, onEnvironment }) => {
+var SentrySidebar = ({ projects, picked, levels, issues, pickedEnvironments, environments, onProjects, onLevels, onEnvironments }) => {
   const counts = countLevels(issues);
   const total = projects.reduce((n, p) => n + (p.unresolved ?? 0), 0);
   const toggle = (level, on) => onLevels(on ? [...levels, level] : levels.filter((l) => l !== level));
-  const envOptions = [{ value: "", label: "all environments" }, ...environments.map((e) => ({ value: e, label: e }))];
-  return /* @__PURE__ */ jsxs5(Side, { children: [
-    /* @__PURE__ */ jsxs5("div", { children: [
-      /* @__PURE__ */ jsx5(Title3, { children: /* @__PURE__ */ jsx5(SectionTitle, { title: "projects" }) }),
-      /* @__PURE__ */ jsxs5(
-        Item2,
+  const projectPills = [
+    { key: "", label: "all projects", count: total || void 0, on: !picked.length, onSelect: () => onProjects([]) },
+    ...projects.map((p) => ({
+      key: p.slug,
+      label: p.name,
+      count: p.unresolved,
+      on: picked.includes(p.slug),
+      dot: CHIP_TONES[toProjectTone(p.slug)].fg,
+      onSelect: () => onProjects(toToggled(picked, p.slug))
+    }))
+  ];
+  const environmentPills = [
+    { key: "", label: "all environments", on: !pickedEnvironments.length, onSelect: () => onEnvironments([]) },
+    ...environments.map((e) => ({ key: e, label: e, on: pickedEnvironments.includes(e), onSelect: () => onEnvironments(toToggled(pickedEnvironments, e)) }))
+  ];
+  return /* @__PURE__ */ jsxs6(Side, { children: [
+    /* @__PURE__ */ jsxs6("div", { children: [
+      /* @__PURE__ */ jsx6(Title3, { children: /* @__PURE__ */ jsx6(SectionTitle, { title: "projects" }) }),
+      /* @__PURE__ */ jsx6(
+        TogglePills,
         {
-          type: "button",
-          $active: !project,
-          onClick: () => onProject(void 0),
-          children: [
-            "all projects",
-            /* @__PURE__ */ jsx5(Count, { children: total || "" })
-          ]
+          label: "Projects",
+          options: projectPills
         }
       ),
-      projects.map((p) => /* @__PURE__ */ jsxs5(
-        Item2,
-        {
-          type: "button",
-          $active: project?.toLowerCase() === p.slug.toLowerCase(),
-          onClick: () => onProject(p.slug),
-          children: [
-            /* @__PURE__ */ jsx5(Mark, { $tone: toProjectTone(p.slug) }),
-            p.name,
-            /* @__PURE__ */ jsx5(Count, { children: p.unresolved ?? "" })
-          ]
-        },
-        p.slug
-      )),
-      /* @__PURE__ */ jsx5(Hint2, { title: "Set the project list in Settings \u2192 Plugins \u2192 Sentry (Default project)", children: "+ choose projects: Settings \u2192 Plugins" })
+      /* @__PURE__ */ jsx6(Hint2, { title: "Set the project list in Settings \u2192 Plugins \u2192 Sentry (Default project)", children: "+ choose projects: Settings \u2192 Plugins" })
     ] }),
-    /* @__PURE__ */ jsxs5("div", { children: [
-      /* @__PURE__ */ jsx5(Title3, { children: /* @__PURE__ */ jsx5(SectionTitle, { title: "level" }) }),
-      LEVELS.map((l) => /* @__PURE__ */ jsxs5(LevelRow, { children: [
-        /* @__PURE__ */ jsx5(
+    /* @__PURE__ */ jsxs6("div", { children: [
+      /* @__PURE__ */ jsx6(Title3, { children: /* @__PURE__ */ jsx6(SectionTitle, { title: "level" }) }),
+      LEVELS.map((l) => /* @__PURE__ */ jsxs6(LevelRow, { children: [
+        /* @__PURE__ */ jsx6(
           Checkbox,
           {
             checked: levels.includes(l),
@@ -1813,19 +1995,16 @@ var SentrySidebar = ({ projects, project, levels, issues, environment, environme
             children: l
           }
         ),
-        /* @__PURE__ */ jsx5(Count, { children: counts[l] ?? 0 })
+        /* @__PURE__ */ jsx6(Count, { children: counts[l] ?? 0 })
       ] }, l))
     ] }),
-    /* @__PURE__ */ jsxs5("div", { children: [
-      /* @__PURE__ */ jsx5(Title3, { children: /* @__PURE__ */ jsx5(SectionTitle, { title: "environment" }) }),
-      /* @__PURE__ */ jsx5(
-        Select,
+    /* @__PURE__ */ jsxs6("div", { children: [
+      /* @__PURE__ */ jsx6(Title3, { children: /* @__PURE__ */ jsx6(SectionTitle, { title: "environment" }) }),
+      /* @__PURE__ */ jsx6(
+        TogglePills,
         {
-          "aria-label": "Environment",
-          value: environment,
-          options: envOptions,
-          onChange: onEnvironment,
-          popupMatchSelectWidth: false
+          label: "Environments",
+          options: environmentPills
         }
       )
     ] })
@@ -1833,18 +2012,18 @@ var SentrySidebar = ({ projects, project, levels, issues, environment, environme
 };
 
 // src/SentryGroup.tsx
-const __shared_react_jsx_runtime_58 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: jsx6, jsxs: jsxs6 } = __shared_react_jsx_runtime_58;
-var Section = styled14(CardFrame)`
+const __shared_react_jsx_runtime_64 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: jsx7, jsxs: jsxs7 } = __shared_react_jsx_runtime_64;
+var Section = styled15(CardFrame)`
   overflow: hidden;
 `;
-var Head = styled14.div`
+var Head = styled15.div`
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 8px 12px;
 `;
-var Toggle = styled14.button`
+var Toggle = styled15.button`
   display: flex;
   flex: 1;
   gap: 10px;
@@ -1858,7 +2037,7 @@ var Toggle = styled14.button`
   text-align: left;
   cursor: pointer;
 `;
-var Tile = styled14.span`
+var Tile = styled15.span`
   display: inline-grid;
   place-items: center;
   width: 24px;
@@ -1871,30 +2050,30 @@ var Tile = styled14.span`
   font-weight: 700;
   text-transform: uppercase;
 `;
-var Meta = styled14.span`
+var Meta = styled15.span`
   color: ${COLOR.muted};
   font-size: 12px;
 `;
-var Foot = styled14.div`
+var Foot = styled15.div`
   display: flex;
   justify-content: center;
   padding: 6px;
   border-top: 1px solid ${COLOR.line};
 `;
-var SentryGroup = ({ group, environment, hits, open, hidden, loadingMore, triage, onToggle, onMore, onTriage, children }) => /* @__PURE__ */ jsxs6(Section, { children: [
-  /* @__PURE__ */ jsxs6(Head, { children: [
-    /* @__PURE__ */ jsxs6(
+var SentryGroup = ({ group, environment, hits, open, hidden, loadingMore, triage, onToggle, onMore, onTriage, children }) => /* @__PURE__ */ jsxs7(Section, { children: [
+  /* @__PURE__ */ jsxs7(Head, { children: [
+    /* @__PURE__ */ jsxs7(
       Toggle,
       {
         type: "button",
         "aria-expanded": open,
         onClick: onToggle,
         children: [
-          /* @__PURE__ */ jsx6("span", { "aria-hidden": true, children: open ? "\u25BE" : "\u25B8" }),
-          /* @__PURE__ */ jsx6(Tile, { $tone: toProjectTone(group.slug), children: group.name.slice(0, 2) }),
-          /* @__PURE__ */ jsx6("strong", { children: group.name }),
-          /* @__PURE__ */ jsx6(Meta, { children: [group.platform, environment].filter(Boolean).join(" \xB7 ") }),
-          /* @__PURE__ */ jsxs6(Meta, { children: [
+          open ? /* @__PURE__ */ jsx7(DownOutlined_default2, { "aria-hidden": "true" }) : /* @__PURE__ */ jsx7(RightOutlined_default2, { "aria-hidden": "true" }),
+          /* @__PURE__ */ jsx7(Tile, { $tone: toProjectTone(group.slug), children: group.name.slice(0, 2) }),
+          /* @__PURE__ */ jsx7("strong", { children: group.name }),
+          /* @__PURE__ */ jsx7(Meta, { children: [group.platform, environment].filter(Boolean).join(" \xB7 ") }),
+          /* @__PURE__ */ jsxs7(Meta, { children: [
             group.issues.length,
             hits !== void 0 && hits > group.issues.length ? ` of ${hits}` : "",
             " unresolved"
@@ -1902,19 +2081,20 @@ var SentryGroup = ({ group, environment, hits, open, hidden, loadingMore, triage
         ]
       }
     ),
-    /* @__PURE__ */ jsx6(Tooltip2, { title: triage.reason, children: /* @__PURE__ */ jsx6(
+    /* @__PURE__ */ jsx7(Tooltip2, { title: triage.reason, children: /* @__PURE__ */ jsx7(
       Button,
       {
         size: "small",
+        icon: /* @__PURE__ */ jsx7(RightCircleOutlined_default2, {}),
         busy: triage.busy,
         disabled: !triage.enabled,
         onClick: onTriage,
-        children: "\u26A1 triage project"
+        children: "triage project"
       }
     ) })
   ] }),
   open && children,
-  open && hidden > 0 && /* @__PURE__ */ jsx6(Foot, { children: /* @__PURE__ */ jsxs6(
+  open && hidden > 0 && /* @__PURE__ */ jsx7(Foot, { children: /* @__PURE__ */ jsxs7(
     Button,
     {
       kind: "link",
@@ -1931,29 +2111,29 @@ var SentryGroup = ({ group, environment, hits, open, hidden, loadingMore, triage
 ] });
 
 // src/SentryRow.tsx
-const __shared_antd_59 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Checkbox: Checkbox2, Tooltip: Tooltip3 } = __shared_antd_59;
-const __shared_styled_components_60 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const styled16 = __shared_styled_components_60.default ?? __shared_styled_components_60;
+const __shared_antd_65 = globalThis.__AGENT_CREW__.shared["antd"];
+const { Checkbox: Checkbox2, Space, Tooltip: Tooltip3 } = __shared_antd_65;
+const __shared_styled_components_66 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const styled17 = __shared_styled_components_66.default ?? __shared_styled_components_66;
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/StatusDot.js
-const __shared_react_jsx_runtime_61 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx11, jsxs: _jsxs6 } = __shared_react_jsx_runtime_61;
-const __shared_styled_components_62 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { css: css3, keyframes, styled: styled15 } = __shared_styled_components_62;
+const __shared_react_jsx_runtime_67 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx11, jsxs: _jsxs6 } = __shared_react_jsx_runtime_67;
+const __shared_styled_components_68 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { css: css3, keyframes, styled: styled16 } = __shared_styled_components_68;
 var TONE = { live: COLOR.primary, running: COLOR.link, attention: COLOR.warn, failed: COLOR.bad, idle: COLOR.muted };
 var ring = keyframes`
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 40%, transparent); }
   70%, 100% { box-shadow: 0 0 0 6px transparent; }
 `;
-var Row2 = styled15.span`
+var Row3 = styled16.span`
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: ${({ $tone }) => TONE[$tone]};
   font-size: 12px;
 `;
-var Dot = styled15.span`
+var Dot2 = styled16.span`
   width: 8px;
   height: 8px;
   flex: none;
@@ -1962,12 +2142,12 @@ var Dot = styled15.span`
   ${({ $pulse }) => $pulse && css3`animation: ${ring} 1.6s infinite;`}
   @media (prefers-reduced-motion: reduce) { animation: none; }
 `;
-var StatusDot = ({ tone, children, pulse = tone === "live" || tone === "running" }) => _jsxs6(Row2, { $tone: tone, children: [_jsx11(Dot, { $pulse: pulse, "aria-hidden": "true" }), children] });
+var StatusDot = ({ tone, children, pulse = tone === "live" || tone === "running" }) => _jsxs6(Row3, { $tone: tone, children: [_jsx11(Dot2, { $pulse: pulse, "aria-hidden": "true" }), children] });
 
 // src/SentryRow.tsx
-const __shared_react_jsx_runtime_63 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: jsx7, jsxs: jsxs7 } = __shared_react_jsx_runtime_63;
-var Row3 = styled16.div`
+const __shared_react_jsx_runtime_69 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: jsx8, jsxs: jsxs8 } = __shared_react_jsx_runtime_69;
+var Row4 = styled17.div`
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
   gap: 12px;
@@ -1981,27 +2161,27 @@ var Row3 = styled16.div`
     grid-template-columns: auto auto minmax(0, 1fr);
   }
 `;
-var Main = styled16.div`
+var Main = styled17.div`
   display: grid;
   gap: 2px;
   min-width: 0;
 `;
-var Line3 = styled16.div`
+var Line3 = styled17.div`
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-items: baseline;
   min-width: 0;
 `;
-var Type = styled16.strong`
+var Type = styled17.strong`
   word-break: break-word;
 `;
-var Muted4 = styled16.span`
+var Muted4 = styled17.span`
   color: ${COLOR.muted};
   font-size: 12px;
   word-break: break-word;
 `;
-var Counts = styled16.div`
+var Counts = styled17.div`
   display: grid;
   min-width: 90px;
   color: ${COLOR.muted};
@@ -2009,16 +2189,13 @@ var Counts = styled16.div`
   text-align: right;
   @media (max-width: 900px) { display: none; }
 `;
-var Action = styled16.div`
+var Action = styled17.div`
   display: flex;
   justify-content: flex-end;
   min-width: 130px;
 `;
-var SparkWrap = styled16.div`
+var SparkWrap = styled17.div`
   @media (max-width: 900px) { display: none; }
-`;
-var Compact = styled16.div`
-  display: inline-flex;
 `;
 var toTypeAndMessage = (title) => {
   const at = title.indexOf(": ");
@@ -2027,7 +2204,7 @@ var toTypeAndMessage = (title) => {
 var RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkill }) => {
   if (run?.state === "running") {
     const open = () => ctx.openRun?.(run.id);
-    return /* @__PURE__ */ jsx7(
+    return /* @__PURE__ */ jsx8(
       Button,
       {
         kind: "text",
@@ -2035,7 +2212,7 @@ var RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkill 
         disabled: !ctx.openRun,
         title: run.title,
         onClick: open,
-        children: /* @__PURE__ */ jsxs7(StatusDot, { tone: "running", children: [
+        children: /* @__PURE__ */ jsxs8(StatusDot, { tone: "running", children: [
           run.title.slice(0, 24),
           " \u2192"
         ] })
@@ -2044,7 +2221,7 @@ var RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkill 
   }
   if (run?.state === "done") {
     const label = `\u2713 ${run.title.slice(0, 18)}${run.prUrl ? " \xB7 PR" : ""} \u2192`;
-    if (run.prUrl) return /* @__PURE__ */ jsx7(
+    if (run.prUrl) return /* @__PURE__ */ jsx8(
       Button,
       {
         kind: "link",
@@ -2056,7 +2233,7 @@ var RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkill 
       }
     );
     const open = () => ctx.openRun?.(run.id);
-    return /* @__PURE__ */ jsx7(
+    return /* @__PURE__ */ jsx8(
       Button,
       {
         kind: "text",
@@ -2069,31 +2246,32 @@ var RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkill 
   }
   const canSkill = !!ctx.startTask;
   const main = defaultSkill && canSkill ? () => onSkill(defaultSkill) : onTask;
-  const mainLabel = defaultSkill && canSkill ? `\u25B6 ${defaultSkill}` : "\u25B6 task";
-  return /* @__PURE__ */ jsxs7(Compact, { children: [
-    /* @__PURE__ */ jsx7(Tooltip3, { title: ctx.newTask || defaultSkill && canSkill ? void 0 : "Starting a task needs a newer Agent Crew", children: /* @__PURE__ */ jsx7(
+  const mainLabel = defaultSkill && canSkill ? defaultSkill : "task";
+  return /* @__PURE__ */ jsxs8(Space.Compact, { children: [
+    /* @__PURE__ */ jsx8(Tooltip3, { title: ctx.newTask || defaultSkill && canSkill ? void 0 : "Starting a task needs a newer Agent Crew", children: /* @__PURE__ */ jsx8(
       Button,
       {
         size: "small",
+        icon: /* @__PURE__ */ jsx8(RightCircleOutlined_default2, {}),
         busy,
         disabled: !ctx.newTask && !(defaultSkill && canSkill),
         onClick: main,
         children: mainLabel
       }
     ) }),
-    /* @__PURE__ */ jsx7(
+    /* @__PURE__ */ jsx8(
       SkillDropdown,
       {
         skills,
         enabled: canSkill,
         onPick: onSkill,
-        children: ({ disabled }) => /* @__PURE__ */ jsx7(
-          Button,
+        children: ({ disabled }) => /* @__PURE__ */ jsx8(
+          IconButton,
           {
-            size: "small",
+            size: 24,
             disabled,
-            "aria-label": `Run a skill on ${issue.shortId}`,
-            children: "\u25BE"
+            label: `Run a skill on ${issue.shortId}`,
+            icon: /* @__PURE__ */ jsx8(MoreOutlined_default2, {})
           }
         )
       }
@@ -2102,13 +2280,13 @@ var RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkill 
 };
 var SentryRow = ({ ctx, issue, selected, checked, run, skills, defaultSkill, busy, onOpen, onCheck, onTask, onSkill }) => {
   const { type, message } = toTypeAndMessage(issue.title);
-  return /* @__PURE__ */ jsxs7(
-    Row3,
+  return /* @__PURE__ */ jsxs8(
+    Row4,
     {
       $selected: selected,
       onClick: onOpen,
       children: [
-        /* @__PURE__ */ jsx7(
+        /* @__PURE__ */ jsx8(
           Checkbox2,
           {
             checked,
@@ -2117,36 +2295,36 @@ var SentryRow = ({ ctx, issue, selected, checked, run, skills, defaultSkill, bus
             onChange: (e) => onCheck(e.target.checked)
           }
         ),
-        /* @__PURE__ */ jsx7(LevelBar, { $level: issue.level }),
-        /* @__PURE__ */ jsxs7(Main, { children: [
-          /* @__PURE__ */ jsxs7(Line3, { children: [
-            /* @__PURE__ */ jsx7(Type, { children: type }),
-            message && /* @__PURE__ */ jsx7(Muted4, { children: message })
+        /* @__PURE__ */ jsx8(LevelBar, { $level: issue.level }),
+        /* @__PURE__ */ jsxs8(Main, { children: [
+          /* @__PURE__ */ jsxs8(Line3, { children: [
+            /* @__PURE__ */ jsx8(Type, { children: type }),
+            message && /* @__PURE__ */ jsx8(Muted4, { children: message })
           ] }),
-          /* @__PURE__ */ jsxs7(Line3, { children: [
-            /* @__PURE__ */ jsx7(Muted4, { children: issue.shortId }),
-            issue.culprit && /* @__PURE__ */ jsx7(Muted4, { children: issue.culprit }),
-            /* @__PURE__ */ jsx7(IssueFlags, { issue }),
-            issue.level === "fatal" && /* @__PURE__ */ jsx7(Chip, { tone: "violet", children: "fatal" })
+          /* @__PURE__ */ jsxs8(Line3, { children: [
+            /* @__PURE__ */ jsx8(Muted4, { children: issue.shortId }),
+            issue.culprit && /* @__PURE__ */ jsx8(Muted4, { children: issue.culprit }),
+            /* @__PURE__ */ jsx8(IssueFlags, { issue }),
+            issue.level === "fatal" && /* @__PURE__ */ jsx8(Chip, { tone: "violet", children: "fatal" })
           ] })
         ] }),
-        /* @__PURE__ */ jsx7(SparkWrap, { children: /* @__PURE__ */ jsx7(
+        /* @__PURE__ */ jsx8(SparkWrap, { children: /* @__PURE__ */ jsx8(
           Spark,
           {
             values: issue.stats,
             label: `Events over ${issue.statsKey || "the period"}`
           }
         ) }),
-        /* @__PURE__ */ jsxs7(Counts, { children: [
-          /* @__PURE__ */ jsxs7("span", { children: [
+        /* @__PURE__ */ jsxs8(Counts, { children: [
+          /* @__PURE__ */ jsxs8("span", { children: [
             issue.count.toLocaleString(),
             " events \xB7 ",
             issue.userCount.toLocaleString(),
             " users"
           ] }),
-          /* @__PURE__ */ jsx7("span", { children: timeAgo(issue.lastSeen) })
+          /* @__PURE__ */ jsx8("span", { children: timeAgo(issue.lastSeen) })
         ] }),
-        /* @__PURE__ */ jsx7(Action, { onClick: (e) => e.stopPropagation(), children: /* @__PURE__ */ jsx7(
+        /* @__PURE__ */ jsx8(Action, { onClick: (e) => e.stopPropagation(), children: /* @__PURE__ */ jsx8(
           RowAction,
           {
             ctx,
@@ -2165,22 +2343,22 @@ var SentryRow = ({ ctx, issue, selected, checked, run, skills, defaultSkill, bus
 };
 
 // src/SentrySkillConfirm.tsx
-const __shared_react_64 = globalThis.__AGENT_CREW__.shared["react"];
-const { useEffect: useEffect4, useState: useState4 } = __shared_react_64;
-const __shared_antd_65 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Checkbox: Checkbox3, Input: Input3 } = __shared_antd_65;
-const __shared_styled_components_66 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const styled18 = __shared_styled_components_66.default ?? __shared_styled_components_66;
+const __shared_react_70 = globalThis.__AGENT_CREW__.shared["react"];
+const { useEffect: useEffect4, useState: useState4 } = __shared_react_70;
+const __shared_antd_71 = globalThis.__AGENT_CREW__.shared["antd"];
+const { Checkbox: Checkbox3, Input: Input3 } = __shared_antd_71;
+const __shared_styled_components_72 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const styled19 = __shared_styled_components_72.default ?? __shared_styled_components_72;
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/Modal.js
-const __shared_react_jsx_runtime_67 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx12 } = __shared_react_jsx_runtime_67;
-const __shared_antd_68 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Modal: AntModal } = __shared_antd_68;
-const __shared_styled_components_69 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { css: css4, styled: styled17 } = __shared_styled_components_69;
+const __shared_react_jsx_runtime_73 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx12 } = __shared_react_jsx_runtime_73;
+const __shared_antd_74 = globalThis.__AGENT_CREW__.shared["antd"];
+const { Modal: AntModal } = __shared_antd_74;
+const __shared_styled_components_75 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { css: css4, styled: styled18 } = __shared_styled_components_75;
 var MODAL_WIDTH = { confirm: 400, form: 440, picker: 580, editor: 760 };
-var Styled2 = styled17(AntModal)`
+var Styled2 = styled18(AntModal)`
   & .ant-modal-container, & .ant-modal-content {
     border: 1px solid ${COLOR.line};
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
@@ -2193,16 +2371,16 @@ var Styled2 = styled17(AntModal)`
 var Modal = ({ size = "form", danger = false, ...rest }) => _jsx12(Styled2, { ...rest, width: MODAL_WIDTH[size], $danger: danger });
 
 // src/SentrySkillConfirm.tsx
-const __shared_react_jsx_runtime_70 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: jsx8, jsxs: jsxs8 } = __shared_react_jsx_runtime_70;
-var Field = styled18.label`
+const __shared_react_jsx_runtime_76 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: jsx9, jsxs: jsxs9 } = __shared_react_jsx_runtime_76;
+var Field = styled19.label`
   display: grid;
   gap: 4px;
   margin-top: 12px;
   color: ${COLOR.text2};
   font-size: 12px;
 `;
-var Summary = styled18.div`
+var Summary = styled19.div`
   padding: 8px 12px;
   border: 1px solid ${COLOR.line};
   border-radius: ${RADIUS.control};
@@ -2211,12 +2389,12 @@ var Summary = styled18.div`
   white-space: pre-line;
   word-break: break-word;
 `;
-var Note = styled18.div`
+var Note = styled19.div`
   margin-top: 12px;
   color: ${COLOR.muted};
   font-size: 12px;
 `;
-var Warn = styled18.span`
+var Warn = styled19.span`
   color: ${COLOR.warn};
 `;
 var SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCancel, onRun }) => {
@@ -2234,7 +2412,7 @@ var SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCancel, onRu
   const handleKey = (e) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run();
   };
-  return /* @__PURE__ */ jsx8(
+  return /* @__PURE__ */ jsx9(
     Modal,
     {
       open: true,
@@ -2245,17 +2423,17 @@ var SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCancel, onRu
       onOk: run,
       onCancel,
       destroyOnHidden: true,
-      children: /* @__PURE__ */ jsxs8(
+      children: /* @__PURE__ */ jsxs9(
         "div",
         {
           role: "presentation",
           onKeyDown: handleKey,
           children: [
-            /* @__PURE__ */ jsx8(Summary, { children: summary }),
-            /* @__PURE__ */ jsxs8(Field, { children: [
+            /* @__PURE__ */ jsx9(Summary, { children: summary }),
+            /* @__PURE__ */ jsxs9(Field, { children: [
               "repo ",
-              missingRepo && /* @__PURE__ */ jsx8(Warn, { children: "no repository is mapped for this project: enter one (or set it in Settings \u2192 Plugins \u2192 Sentry)" }),
-              /* @__PURE__ */ jsx8(
+              missingRepo && /* @__PURE__ */ jsx9(Warn, { children: "no repository is mapped for this project: enter one (or set it in Settings \u2192 Plugins \u2192 Sentry)" }),
+              /* @__PURE__ */ jsx9(
                 Input3,
                 {
                   value: repoText,
@@ -2264,7 +2442,7 @@ var SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCancel, onRu
                 }
               )
             ] }),
-            defaultFor && /* @__PURE__ */ jsx8(Field, { children: /* @__PURE__ */ jsxs8(
+            defaultFor && /* @__PURE__ */ jsx9(Field, { children: /* @__PURE__ */ jsxs9(
               Checkbox3,
               {
                 checked: makeDefault,
@@ -2272,11 +2450,11 @@ var SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCancel, onRu
                 children: [
                   "use this skill as the default for ",
                   defaultFor,
-                  " (\u25B6 runs it)"
+                  " (the task button runs it)"
                 ]
               }
             ) }),
-            /* @__PURE__ */ jsxs8(Note, { children: [
+            /* @__PURE__ */ jsxs9(Note, { children: [
               sessions > 1 ? `starts ${sessions} sessions` : "starts a session",
               " right away, in its own worktree (a skill from the repo must be committed) \xB7 shows up in Run"
             ] })
@@ -2288,9 +2466,9 @@ var SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCancel, onRu
 };
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/ButtonGroup.js
-const __shared_styled_components_71 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { styled: styled19 } = __shared_styled_components_71;
-var ButtonGroup = styled19.div`
+const __shared_styled_components_77 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { styled: styled20 } = __shared_styled_components_77;
+var ButtonGroup = styled20.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2298,11 +2476,11 @@ var ButtonGroup = styled19.div`
 `;
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/EmptyState.js
-const __shared_react_jsx_runtime_72 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx13, jsxs: _jsxs7 } = __shared_react_jsx_runtime_72;
-const __shared_styled_components_73 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { styled: styled20 } = __shared_styled_components_73;
-var Box3 = styled20.div`
+const __shared_react_jsx_runtime_78 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx13, jsxs: _jsxs7 } = __shared_react_jsx_runtime_78;
+const __shared_styled_components_79 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { styled: styled21 } = __shared_styled_components_79;
+var Box3 = styled21.div`
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2312,7 +2490,7 @@ var Box3 = styled20.div`
   border-radius: ${RADIUS.modal};
   text-align: center;
 `;
-var Icon3 = styled20.div`
+var Icon3 = styled21.div`
   display: grid;
   place-items: center;
   width: 48px;
@@ -2322,17 +2500,17 @@ var Icon3 = styled20.div`
   color: ${COLOR.primary};
   font-size: 18px;
 `;
-var Command = styled20.div`
+var Command = styled21.div`
   font: 12px ${MONO};
   color: ${COLOR.muted};
   overflow-wrap: anywhere;
 `;
-var Title4 = styled20.h2`
+var Title4 = styled21.h2`
   margin: 0;
   color: ${COLOR.text};
   font: 700 15px ${MONO};
 `;
-var Help = styled20.p`
+var Help = styled21.p`
   max-width: 46ch;
   margin: 0;
   font-size: 12px;
@@ -2341,19 +2519,19 @@ var Help = styled20.p`
 var EmptyState = ({ title, help, action, icon, command }) => _jsxs7(Box3, { children: [icon && _jsx13(Icon3, { "aria-hidden": "true", children: icon }), command && _jsxs7(Command, { children: ["$ ", command] }), _jsx13(Title4, { children: title }), _jsx13(Help, { children: help }), action] });
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/ListSkeleton.js
-const __shared_react_jsx_runtime_74 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx15, jsxs: _jsxs8 } = __shared_react_jsx_runtime_74;
-const __shared_styled_components_75 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { styled: styled22 } = __shared_styled_components_75;
+const __shared_react_jsx_runtime_80 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx15, jsxs: _jsxs8 } = __shared_react_jsx_runtime_80;
+const __shared_styled_components_81 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { styled: styled23 } = __shared_styled_components_81;
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/Skeleton.js
-const __shared_react_jsx_runtime_76 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: _jsx14 } = __shared_react_jsx_runtime_76;
-const __shared_antd_77 = globalThis.__AGENT_CREW__.shared["antd"];
-const { Skeleton: Skeleton2 } = __shared_antd_77;
-const __shared_styled_components_78 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const { styled: styled21 } = __shared_styled_components_78;
-var Block2 = styled21.div`
+const __shared_react_jsx_runtime_82 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: _jsx14 } = __shared_react_jsx_runtime_82;
+const __shared_antd_83 = globalThis.__AGENT_CREW__.shared["antd"];
+const { Skeleton: Skeleton2 } = __shared_antd_83;
+const __shared_styled_components_84 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const { styled: styled22 } = __shared_styled_components_84;
+var Block2 = styled22.div`
   width: ${({ $width }) => typeof $width === "number" ? `${$width}px` : $width};
   max-width: 100%;
   flex-shrink: 0;
@@ -2376,14 +2554,14 @@ var Block2 = styled21.div`
   }
 `;
 var SkeletonBlock = ({ width = "100%", height = 10, shape = "line" }) => _jsx14(Block2, { $width: width, $height: height, $shape: shape, "aria-hidden": "true", children: _jsx14(Skeleton2.Input, { active: true, block: true }) });
-var Region = styled21.div`
+var Region = styled22.div`
   display: flex;
   flex-direction: column;
   gap: ${({ $gap }) => $gap}px;
   min-width: 0;
 `;
 var SkeletonRegion = ({ gap = 14, children }) => _jsx14(Region, { $gap: gap, role: "status", "aria-label": "Loading", "aria-busy": "true", children });
-var SkeletonCard = styled21.div`
+var SkeletonCard = styled22.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2393,7 +2571,7 @@ var SkeletonCard = styled21.div`
   border: 1px solid ${COLOR.line};
   border-radius: ${RADIUS.card};
 `;
-var SkeletonGrid = styled21.div`
+var SkeletonGrid = styled22.div`
   display: grid;
   grid-template-columns: ${({ $cols }) => $cols};
   gap: 16px;
@@ -2402,12 +2580,12 @@ var SkeletonGrid = styled21.div`
 `;
 
 // node_modules/@comobytes/agent-crew-ui/dist/components/ListSkeleton.js
-var Rows = styled22.div`
+var Rows = styled23.div`
   background: ${COLOR.panel};
   border: 1px solid ${COLOR.line};
   border-radius: ${RADIUS.card};
 `;
-var Row4 = styled22.div`
+var Row5 = styled23.div`
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2415,47 +2593,47 @@ var Row4 = styled22.div`
   padding: 0 16px;
   & + & { border-top: 1px solid ${COLOR.line}; }
 `;
-var Name = styled22.div`
+var Name = styled23.div`
   flex: 1;
   min-width: 0;
 `;
-var ListSkeleton = ({ rows = 4 }) => _jsx15(SkeletonRegion, { children: _jsx15(Rows, { children: Array.from({ length: rows }, (_, i) => _jsxs8(Row4, { children: [_jsx15(Name, { children: _jsx15(SkeletonBlock, { width: "55%" }) }), _jsx15(SkeletonBlock, { width: 44, height: 18, shape: "chip" }), _jsx15(SkeletonBlock, { width: 56 })] }, i)) }) });
+var ListSkeleton = ({ rows = 4 }) => _jsx15(SkeletonRegion, { children: _jsx15(Rows, { children: Array.from({ length: rows }, (_, i) => _jsxs8(Row5, { children: [_jsx15(Name, { children: _jsx15(SkeletonBlock, { width: "55%" }) }), _jsx15(SkeletonBlock, { width: 44, height: 18, shape: "chip" }), _jsx15(SkeletonBlock, { width: 56 })] }, i)) }) });
 
 // src/SentryStates.tsx
-const __shared_styled_components_79 = globalThis.__AGENT_CREW__.shared["styled-components"];
-const styled23 = __shared_styled_components_79.default ?? __shared_styled_components_79;
-const __shared_react_jsx_runtime_80 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { Fragment: Fragment4, jsx: jsx9, jsxs: jsxs9 } = __shared_react_jsx_runtime_80;
-var Code2 = styled23.code`
+const __shared_styled_components_85 = globalThis.__AGENT_CREW__.shared["styled-components"];
+const styled24 = __shared_styled_components_85.default ?? __shared_styled_components_85;
+const __shared_react_jsx_runtime_86 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { Fragment: Fragment4, jsx: jsx10, jsxs: jsxs10 } = __shared_react_jsx_runtime_86;
+var Code2 = styled24.code`
   color: ${COLOR.text};
 `;
-var Step = styled23.span`
+var Step = styled24.span`
   display: block;
   margin-top: 8px;
 `;
-var SetupState = ({ reason }) => /* @__PURE__ */ jsx9(
+var SetupState = ({ reason }) => /* @__PURE__ */ jsx10(
   EmptyState,
   {
     command: "sentry login",
     title: "Connect Sentry to see your errors here",
-    help: /* @__PURE__ */ jsxs9(Fragment4, { children: [
-      reason && /* @__PURE__ */ jsx9(Step, { children: reason }),
-      /* @__PURE__ */ jsx9(Step, { children: "In Settings \u2192 Plugins \u2192 Sentry, fill in the Sentry base URL and Organization slug." }),
-      /* @__PURE__ */ jsxs9(Step, { children: [
+    help: /* @__PURE__ */ jsxs10(Fragment4, { children: [
+      reason && /* @__PURE__ */ jsx10(Step, { children: reason }),
+      /* @__PURE__ */ jsx10(Step, { children: "In Settings \u2192 Plugins \u2192 Sentry, fill in the Sentry base URL and Organization slug." }),
+      /* @__PURE__ */ jsxs10(Step, { children: [
         "The auth token needs the ",
-        /* @__PURE__ */ jsx9(Code2, { children: "event:read" }),
+        /* @__PURE__ */ jsx10(Code2, { children: "event:read" }),
         ", ",
-        /* @__PURE__ */ jsx9(Code2, { children: "project:read" }),
+        /* @__PURE__ */ jsx10(Code2, { children: "project:read" }),
         " and ",
-        /* @__PURE__ */ jsx9(Code2, { children: "org:read" }),
+        /* @__PURE__ */ jsx10(Code2, { children: "org:read" }),
         " scopes."
       ] }),
-      /* @__PURE__ */ jsx9(Step, { children: "Default project (optional) and Project \u2192 repository tell tasks and skills where to run." }),
-      /* @__PURE__ */ jsx9(Step, { children: "The token is stored on this machine and never sent to the browser." })
+      /* @__PURE__ */ jsx10(Step, { children: "Default project (optional) and Project \u2192 repository tell tasks and skills where to run." }),
+      /* @__PURE__ */ jsx10(Step, { children: "The token is stored on this machine and never sent to the browser." })
     ] })
   }
 );
-var LoadingRows = () => /* @__PURE__ */ jsx9(ListSkeleton, { rows: 4 });
+var LoadingRows = () => /* @__PURE__ */ jsx10(ListSkeleton, { rows: 4 });
 var MESSAGES = {
   token: "Sentry rejected the token (401). Create a new one and save it in Settings \u2192 Plugins \u2192 Sentry.",
   scope: "The token is missing a scope.",
@@ -2464,13 +2642,13 @@ var MESSAGES = {
 };
 var FailureAlert = ({ message, lastLoaded, onRetry }) => {
   const kind = toFailureKind(message);
-  return /* @__PURE__ */ jsxs9(
+  return /* @__PURE__ */ jsxs10(
     Banner,
     {
       live: true,
       tone: "bad",
       title: MESSAGES[kind],
-      actions: /* @__PURE__ */ jsx9(
+      actions: /* @__PURE__ */ jsx10(
         Button,
         {
           size: "small",
@@ -2479,8 +2657,8 @@ var FailureAlert = ({ message, lastLoaded, onRetry }) => {
         }
       ),
       children: [
-        /* @__PURE__ */ jsx9("div", { children: message }),
-        kind === "unreachable" && /* @__PURE__ */ jsxs9("div", { children: [
+        /* @__PURE__ */ jsx10("div", { children: message }),
+        kind === "unreachable" && /* @__PURE__ */ jsxs10("div", { children: [
           lastLoaded ? `Showing the last loaded list from ${timeAgo(new Date(lastLoaded).toISOString())}. ` : "",
           "Check the base URL in Settings \u2192 Plugins \u2192 Sentry."
         ] })
@@ -2488,21 +2666,22 @@ var FailureAlert = ({ message, lastLoaded, onRetry }) => {
     }
   );
 };
-var EmptyState2 = ({ project, period, seenIn7d, onSevenDays, onAllProjects }) => /* @__PURE__ */ jsx9(
+var toProjectsText = (projects) => projects.length > 1 ? "the picked projects" : projects[0] ?? "any project";
+var EmptyState2 = ({ projects, period, seenIn14d, onFourteenDays, onAllProjects }) => /* @__PURE__ */ jsx10(
   EmptyState,
   {
-    title: `No unresolved errors in ${project ?? "any project"} in the last ${period}`,
-    help: seenIn7d && period !== "7d" ? `${seenIn7d} were seen in the last 7 days.` : "New errors show up here when Sentry reports them.",
-    action: /* @__PURE__ */ jsxs9(ButtonGroup, { children: [
-      period !== "7d" && /* @__PURE__ */ jsx9(
+    title: `No unresolved errors in ${toProjectsText(projects)} in the last ${period}`,
+    help: seenIn14d && period !== "14d" ? `${seenIn14d} were seen in the last 14 days.` : "New errors show up here when Sentry reports them.",
+    action: /* @__PURE__ */ jsxs10(ButtonGroup, { children: [
+      period !== "14d" && /* @__PURE__ */ jsx10(
         Button,
         {
           size: "small",
-          onClick: onSevenDays,
-          children: "show 7d"
+          onClick: onFourteenDays,
+          children: "show 14d"
         }
       ),
-      project && /* @__PURE__ */ jsx9(
+      !!projects.length && /* @__PURE__ */ jsx10(
         Button,
         {
           size: "small",
@@ -2537,40 +2716,62 @@ var writeDefaultSkill = (project, skill) => {
 };
 
 // src/SentryTab.tsx
-const __shared_react_jsx_runtime_81 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
-const { jsx: jsx10, jsxs: jsxs10 } = __shared_react_jsx_runtime_81;
+const __shared_react_jsx_runtime_87 = globalThis.__AGENT_CREW__.shared["react/jsx-runtime"];
+const { jsx: jsx11, jsxs: jsxs11 } = __shared_react_jsx_runtime_87;
 var MORE_ROWS = 20;
 var TRIAGE_SKILL = "sentry-daily-triage";
-var Page = styled24.div`
+var Page = styled25.div`
   display: grid;
   gap: 16px;
 `;
-var Muted5 = styled24.span`
+var Muted5 = styled25.span`
   color: ${COLOR.muted};
   font-size: 12px;
 `;
-var Body2 = styled24.div`
+var Actions3 = styled25.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+`;
+var AccountRow = styled25.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+  justify-content: flex-end;
+  /* The large chip has the height of a default button; this one is large. */
+  & > span { height: auto; }
+`;
+var SyncRow = styled25.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+`;
+var Body2 = styled25.div`
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
   @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
 `;
-var Main2 = styled24.div`
+var Main2 = styled25.div`
   display: grid;
   gap: 12px;
   min-width: 0;
 `;
-var Toolbar = styled24.div`
+var Toolbar = styled25.div`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 `;
-var Search = styled24.div`
+var Search = styled25.div`
   flex: 1 1 220px;
 `;
-var Bulk = styled24.div`
+var Bulk = styled25.div`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -2580,13 +2781,14 @@ var Bulk = styled24.div`
   border-radius: ${RADIUS.card};
   background: ${COLOR.tintAccentBg};
 `;
-var toParams = (f, extra = {}) => {
+var toParams = (f, projectSlugs = [], cursor) => {
   const p = new URLSearchParams();
   if (f.q) p.set("q", f.q);
-  if (f.environment) p.set("environment", f.environment);
+  for (const e of f.environments) p.append("environment", e);
   p.set("period", f.period);
   p.set("sort", f.sort);
-  for (const [k, v] of Object.entries(extra)) if (v) p.set(k, v);
+  for (const slug of projectSlugs) p.append("project", slug);
+  if (cursor) p.set("cursor", cursor);
   return p;
 };
 var toKey = (project) => project.toLowerCase();
@@ -2596,9 +2798,9 @@ var SentryTab = ({ ctx: baseCtx }) => {
   const [projects, setProjects] = useState5([]);
   const [environments, setEnvironments] = useState5([]);
   const [envReady, setEnvReady] = useState5(false);
-  const [project, setProject] = useState5();
+  const [pickedProjects, setPickedProjects] = useState5([]);
   const [levels, setLevels] = useState5(DEFAULT_LEVELS);
-  const [environment, setEnvironment] = useState5("");
+  const [pickedEnvironments, setPickedEnvironments] = useState5([]);
   const [period, setPeriod] = useState5("24h");
   const [sort, setSort] = useState5("date");
   const [q, setQ] = useState5("");
@@ -2620,18 +2822,18 @@ var SentryTab = ({ ctx: baseCtx }) => {
   const [skills, setSkills] = useState5(FALLBACK_SKILLS);
   const [pending, setPending] = useState5(null);
   const [launching, setLaunching] = useState5([]);
-  const [seenIn7d, setSeenIn7d] = useState5();
+  const [seenIn14d, setSeenIn14d] = useState5();
   const request = useRef3(0);
   const searchRef = useRef3(null);
   const toast = useToast();
-  const filters = useMemo2(() => ({ q, environment, period, sort }), [q, environment, period, sort]);
+  const filters = useMemo2(() => ({ q, environments: pickedEnvironments, period, sort }), [q, pickedEnvironments, period, sort]);
   const ready = !!status?.configured;
   const load = useCallback(async () => {
     const mine = ++request.current;
     setLoading(true);
     setFailure(null);
     try {
-      const r2 = await ctx.api(`/issues?${toParams(filters, { project })}`);
+      const r2 = await ctx.api(`/issues?${toParams(filters, pickedProjects)}`);
       if (mine !== request.current) return;
       setIssues(r2.issues);
       setErrors(r2.errors);
@@ -2648,7 +2850,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
     } finally {
       if (mine === request.current) setLoading(false);
     }
-  }, [ctx, filters, project]);
+  }, [ctx, filters, pickedProjects]);
   const loadRuns = useCallback(() => {
     ctx.api("/runs").then((r2) => setRuns(r2.runs)).catch(() => void 0);
   }, [ctx]);
@@ -2659,7 +2861,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
     if (!ready) return;
     ctx.api("/environments").then((r2) => {
       setEnvironments(r2.environments);
-      if (r2.environments.includes("production")) setEnvironment("production");
+      setPickedEnvironments(toDefaultEnvironments(r2.environments));
     }).catch(() => void 0).finally(() => setEnvReady(true));
     loadRuns();
     ctx.listSkills?.().then((s) => {
@@ -2678,10 +2880,10 @@ var SentryTab = ({ ctx: baseCtx }) => {
   const groups = useMemo2(() => groupByProject(filtered, projects), [filtered, projects]);
   const empty = ready && envReady && !loading && !failure && !filtered.length;
   useEffect5(() => {
-    setSeenIn7d(void 0);
-    if (!empty || period === "7d") return;
-    ctx.api(`/issues?${toParams({ ...filters, period: "7d" }, { project })}`).then((r2) => setSeenIn7d(Object.values(r2.hits).reduce((n, h) => n + h, 0) || r2.issues.length)).catch(() => void 0);
-  }, [empty, ctx, filters, period, project]);
+    setSeenIn14d(void 0);
+    if (!empty || period === "14d") return;
+    ctx.api(`/issues?${toParams({ ...filters, period: "14d" }, pickedProjects)}`).then((r2) => setSeenIn14d(Object.values(r2.hits).reduce((n, h) => n + h, 0) || r2.issues.length)).catch(() => void 0);
+  }, [empty, ctx, filters, period, pickedProjects]);
   useEffect5(() => {
     const onKey = (e) => {
       const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
@@ -2754,7 +2956,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
     if (!cursor || loadingMore.includes(slug)) return;
     setLoadingMore((cur) => [...cur, slug]);
     try {
-      const r2 = await ctx.api(`/issues?${toParams(filters, { project: slug, cursor })}`);
+      const r2 = await ctx.api(`/issues?${toParams(filters, [slug], cursor)}`);
       setIssues((cur) => [...cur, ...r2.issues.filter((i) => !cur.some((c) => c.id === i.id))]);
       setCursors((cur) => {
         const next = { ...cur };
@@ -2781,8 +2983,8 @@ var SentryTab = ({ ctx: baseCtx }) => {
     if (!value) setQ("");
   };
   if (!status) return null;
-  if (!status.configured) return /* @__PURE__ */ jsxs10(Page, { children: [
-    /* @__PURE__ */ jsx10(
+  if (!status.configured) return /* @__PURE__ */ jsxs11(Page, { children: [
+    /* @__PURE__ */ jsx11(
       PageHeader,
       {
         command: "agent-crew --plugin --sentry",
@@ -2790,7 +2992,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
         description: "Unresolved errors per project, each one click from a task."
       }
     ),
-    /* @__PURE__ */ jsx10(SetupState, { reason: status.error })
+    /* @__PURE__ */ jsx11(SetupState, { reason: status.error })
   ] });
   const host = status.baseUrl ? new URL(status.baseUrl).host : "";
   const selectedIssue = issues.find((i) => i.id === selected);
@@ -2803,62 +3005,66 @@ var SentryTab = ({ ctx: baseCtx }) => {
     void execute(pending.skill, pending.issues, v.repo, pending.project);
     setPending(null);
   };
-  return /* @__PURE__ */ jsxs10(Page, { children: [
-    /* @__PURE__ */ jsxs10(
+  return /* @__PURE__ */ jsxs11(Page, { children: [
+    /* @__PURE__ */ jsx11(
       PageHeader,
       {
         command: "agent-crew --plugin --sentry",
         title: "Sentry",
         description: "Unresolved errors per project, each one click from a task.",
-        children: [
-          /* @__PURE__ */ jsxs10(Chip, { children: [
-            status.organization,
-            host ? ` \xB7 ${host}` : ""
+        children: /* @__PURE__ */ jsxs11(Actions3, { children: [
+          /* @__PURE__ */ jsxs11(AccountRow, { children: [
+            /* @__PURE__ */ jsxs11(Chip, { large: true, children: [
+              status.organization,
+              host ? ` \xB7 ${host}` : ""
+            ] }),
+            /* @__PURE__ */ jsx11(
+              Button,
+              {
+                size: "large",
+                href: `${status.baseUrl}/organizations/${status.organization}/issues/`,
+                target: "_blank",
+                rel: "noreferrer",
+                children: "open in Sentry \u2197"
+              }
+            )
           ] }),
-          lastLoaded && /* @__PURE__ */ jsxs10(Muted5, { children: [
-            "synced ",
-            timeAgo(new Date(lastLoaded).toISOString())
-          ] }),
-          /* @__PURE__ */ jsx10(
-            Button,
-            {
-              size: "large",
-              busy: loading,
-              onClick: () => void load(),
-              children: "refresh"
-            }
-          ),
-          /* @__PURE__ */ jsx10(
-            Button,
-            {
-              size: "large",
-              href: `${status.baseUrl}/organizations/${status.organization}/issues/`,
-              target: "_blank",
-              rel: "noreferrer",
-              children: "open in Sentry \u2197"
-            }
-          )
-        ]
+          /* @__PURE__ */ jsxs11(SyncRow, { children: [
+            lastLoaded && /* @__PURE__ */ jsxs11(Muted5, { children: [
+              "synced ",
+              timeAgo(new Date(lastLoaded).toISOString())
+            ] }),
+            /* @__PURE__ */ jsx11(
+              Button,
+              {
+                size: "large",
+                busy: loading,
+                onClick: () => void load(),
+                children: "resync"
+              }
+            )
+          ] })
+        ] })
       }
     ),
-    /* @__PURE__ */ jsxs10(Body2, { children: [
-      /* @__PURE__ */ jsx10(
+    /* @__PURE__ */ jsxs11(Body2, { children: [
+      /* @__PURE__ */ jsx11(
         SentrySidebar,
         {
           projects,
-          project,
+          picked: pickedProjects,
           levels,
           issues,
-          environment,
+          pickedEnvironments,
           environments,
-          onProject: setProject,
+          onProjects: setPickedProjects,
           onLevels: setLevels,
-          onEnvironment: setEnvironment
+          onEnvironments: setPickedEnvironments
         }
       ),
-      /* @__PURE__ */ jsxs10(Main2, { children: [
-        /* @__PURE__ */ jsxs10(Toolbar, { children: [
-          /* @__PURE__ */ jsx10(Search, { children: /* @__PURE__ */ jsx10(
+      /* @__PURE__ */ jsxs11(Main2, { children: [
+        /* @__PURE__ */ jsxs11(Toolbar, { children: [
+          /* @__PURE__ */ jsx11(Search, { children: /* @__PURE__ */ jsx11(
             SearchInput,
             {
               ref: searchRef,
@@ -2870,7 +3076,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
               onBlur: commitSearch
             }
           ) }),
-          /* @__PURE__ */ jsx10(
+          /* @__PURE__ */ jsx11(
             Segmented,
             {
               "aria-label": "Period",
@@ -2879,8 +3085,8 @@ var SentryTab = ({ ctx: baseCtx }) => {
               onChange: (v) => setPeriod(String(v))
             }
           ),
-          /* @__PURE__ */ jsx10(
-            Select2,
+          /* @__PURE__ */ jsx11(
+            Select,
             {
               "aria-label": "Sort",
               value: sort,
@@ -2889,32 +3095,33 @@ var SentryTab = ({ ctx: baseCtx }) => {
             }
           )
         ] }),
-        !!checked.length && /* @__PURE__ */ jsxs10(Bulk, { children: [
-          /* @__PURE__ */ jsxs10("strong", { children: [
+        !!checked.length && /* @__PURE__ */ jsxs11(Bulk, { children: [
+          /* @__PURE__ */ jsxs11("strong", { children: [
             checked.length,
             " selected"
           ] }),
-          /* @__PURE__ */ jsx10(
+          /* @__PURE__ */ jsx11(
             SkillDropdown,
             {
               skills,
               enabled: !!ctx.startTask,
               onPick: (s) => setPending({ skill: s, issues: pickedIssues }),
-              children: ({ disabled }) => /* @__PURE__ */ jsxs10(
+              children: ({ disabled }) => /* @__PURE__ */ jsxs11(
                 Button,
                 {
                   size: "small",
                   disabled,
+                  icon: /* @__PURE__ */ jsx11(DownOutlined_default2, {}),
+                  iconPlacement: "end",
                   children: [
                     "run skill on ",
-                    checked.length,
-                    " \u25BE"
+                    checked.length
                   ]
                 }
               )
             }
           ),
-          /* @__PURE__ */ jsxs10(
+          /* @__PURE__ */ jsxs11(
             Button,
             {
               size: "small",
@@ -2926,7 +3133,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
               ]
             }
           ),
-          /* @__PURE__ */ jsx10(
+          /* @__PURE__ */ jsx11(
             Button,
             {
               size: "small",
@@ -2936,7 +3143,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
             }
           )
         ] }),
-        failure && /* @__PURE__ */ jsx10(
+        failure && /* @__PURE__ */ jsx11(
           FailureAlert,
           {
             message: failure,
@@ -2944,7 +3151,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
             onRetry: () => void load()
           }
         ),
-        errors.map((e) => /* @__PURE__ */ jsx10(
+        errors.map((e) => /* @__PURE__ */ jsx11(
           Banner,
           {
             tone: "warn",
@@ -2952,36 +3159,36 @@ var SentryTab = ({ ctx: baseCtx }) => {
           },
           e.project
         )),
-        truncated && /* @__PURE__ */ jsx10(
+        truncated && /* @__PURE__ */ jsx11(
           Banner,
           {
             tone: "info",
             title: "Some projects have more issues than shown. Pick a project, or use + show more in its section."
           }
         ),
-        loading && !issues.length && /* @__PURE__ */ jsx10(LoadingRows, {}),
-        empty && /* @__PURE__ */ jsx10(
+        loading && !issues.length && /* @__PURE__ */ jsx11(LoadingRows, {}),
+        empty && /* @__PURE__ */ jsx11(
           EmptyState2,
           {
-            project,
+            projects: pickedProjects,
             period,
-            seenIn7d,
-            onSevenDays: () => setPeriod("7d"),
-            onAllProjects: () => setProject(void 0)
+            seenIn14d,
+            onFourteenDays: () => setPeriod("14d"),
+            onAllProjects: () => setPickedProjects([])
           }
         ),
         groups.map((g) => {
-          const visible = shown[g.slug] ?? (project ? 25 : ROWS_SHOWN);
+          const visible = shown[g.slug] ?? (pickedProjects.length === 1 ? 25 : ROWS_SHOWN);
           const rows = g.issues.slice(0, visible);
           const total = hits[g.slug] ?? g.issues.length;
           const triageKey = `triage:${g.slug}`;
           const triageRun = runs[triageKey];
           const canTriage = !!ctx.startTask && triageRun?.state !== "running";
-          return /* @__PURE__ */ jsx10(
+          return /* @__PURE__ */ jsx11(
             SentryGroup,
             {
               group: g,
-              environment,
+              environment: pickedEnvironments.join(", "),
               hits: total,
               open: !closed.includes(g.slug),
               hidden: Math.max(0, total - rows.length),
@@ -2994,7 +3201,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
               onToggle: () => toggleGroup(g.slug),
               onMore: () => showMore(g.slug, g.issues.length),
               onTriage: () => handleTriage(g.slug),
-              children: rows.map((i) => /* @__PURE__ */ jsx10(
+              children: rows.map((i) => /* @__PURE__ */ jsx11(
                 SentryRow,
                 {
                   ctx,
@@ -3018,7 +3225,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
         })
       ] })
     ] }),
-    /* @__PURE__ */ jsx10(
+    /* @__PURE__ */ jsx11(
       Drawer,
       {
         open: !!selectedIssue,
@@ -3026,7 +3233,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
         width: "min(720px, 100vw)",
         destroyOnHidden: true,
         title: selectedIssue?.shortId ?? "Issue",
-        children: selectedIssue && /* @__PURE__ */ jsx10(
+        children: selectedIssue && /* @__PURE__ */ jsx11(
           SentryDetail,
           {
             ctx,
@@ -3038,7 +3245,7 @@ var SentryTab = ({ ctx: baseCtx }) => {
         )
       }
     ),
-    pending && /* @__PURE__ */ jsx10(
+    pending && /* @__PURE__ */ jsx11(
       SkillConfirm,
       {
         skill: pending.skill,

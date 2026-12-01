@@ -1,22 +1,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { rawEvent, rawIssue } from './fixtures.testutil.js';
+import type { SentryQuery } from './sentry.repository.js';
 import { createSentryPlugin } from './server.js';
 import { fakeRepo, setupPlugin } from './server.testutil.js';
 
 const TOKEN = 'sntrys_SECRET';
 const SETTINGS = { token: TOKEN, organization: 'acme' };
 
-const answer = (path: string, query: Record<string, string | number>): unknown => {
+const ISSUES = '/api/0/organizations/acme/issues/';
+const isIssuesOf = (path: string, query: SentryQuery, project: string) => path === ISSUES && query.project === project;
+
+const answer = (path: string, query: SentryQuery): unknown => {
   if (path === '/api/0/organizations/acme/projects/') return [{ slug: 'web', name: 'Web' }, { slug: 'api', name: 'API' }];
-  if (path === '/api/0/projects/acme/web/issues/') return query.cursor ? [rawIssue(3)] : { data: [rawIssue(1), rawIssue(2)], nextCursor: '0:25:0' };
-  if (path === '/api/0/projects/acme/api/issues/') return [rawIssue(4, { project: { slug: 'api', name: 'API' } })];
+  if (isIssuesOf(path, query, 'web')) return query.cursor ? [rawIssue(3)] : { data: [rawIssue(1), rawIssue(2)], nextCursor: '0:25:0' };
+  if (isIssuesOf(path, query, 'api')) return [rawIssue(4, { project: { slug: 'api', name: 'API' } })];
   if (path === '/api/0/issues/1001/') return rawIssue(1);
   if (path === '/api/0/issues/1001/events/latest/') return rawEvent;
   if (path === '/api/0/organizations/acme/shortids/WEB-1/') return { groupId: '1001' };
   throw new Error(`unexpected ${path}`);
 };
-const setup = (settings: Record<string, string> = SETTINGS, a: (p: string, q: Record<string, string | number>) => unknown = answer) => {
+const setup = (settings: Record<string, string> = SETTINGS, a: (p: string, q: SentryQuery) => unknown = answer) => {
   const fake = fakeRepo(a);
   return { ...fake, ...setupPlugin(createSentryPlugin(fake.repo), settings) };
 };
@@ -39,15 +43,15 @@ test('/status explains what is missing and never carries the token', async () =>
 });
 
 test('/projects adds the unresolved count of each project for the same filters', async () => {
-  const withHits = (path: string, q: Record<string, string | number>): unknown => {
-    if (path === '/api/0/projects/acme/web/issues/') return { data: [], hits: 12 };
-    if (path === '/api/0/projects/acme/api/issues/') throw new Error('boom');
+  const withHits = (path: string, q: SentryQuery): unknown => {
+    if (isIssuesOf(path, q, 'web')) return { data: [], hits: 12 };
+    if (isIssuesOf(path, q, 'api')) throw new Error('boom');
     return answer(path, q);
   };
   const a = setup({ ...SETTINGS, defaultProject: 'web' }, withHits);
-  assert.deepEqual(await a.call('GET /projects', 'environment=production&period=7d'), { projects: [{ slug: 'web', name: 'Web', unresolved: 12 }], truncated: false });
+  assert.deepEqual(await a.call('GET /projects', 'environment=production&period=14d'), { projects: [{ slug: 'web', name: 'Web', unresolved: 12 }], truncated: false });
   const last = a.calls.at(-1)!;
-  assert.deepEqual([last.query.limit, last.query.environment, last.query.statsPeriod], [1, 'production', '7d']);
+  assert.deepEqual([last.query.limit, last.query.environment, last.query.statsPeriod], [1, ['production'], '14d']);
   // A count that cannot be read never fails the list.
   const b = setup(SETTINGS, withHits);
   assert.deepEqual(await b.call('GET /projects'), { projects: [{ slug: 'api', name: 'API' }, { slug: 'web', name: 'Web', unresolved: 12 }], truncated: false });
@@ -59,11 +63,11 @@ test('/environments lists the organization environments once each', async () => 
 });
 
 test('/issues passes environment, period and sort, and reports hits and cursors per project', async () => {
-  const { call, calls } = setup(SETTINGS, (path, q) => (path === '/api/0/projects/acme/web/issues/'
+  const { call, calls } = setup(SETTINGS, (path, q) => (isIssuesOf(path, q, 'web')
     ? { data: [rawIssue(1), rawIssue(2)], nextCursor: '0:25:0', hits: 40 } : answer(path, q)));
-  const out = await call('GET /issues', 'q=boom&environment=production&period=7d&sort=freq') as { issues: { shortId: string }[]; hits: Record<string, number>; cursors: Record<string, string> };
-  const web = calls.find((c) => c.path.includes('/web/'))!;
-  assert.deepEqual([web.query.environment, web.query.statsPeriod, web.query.sort, web.query.query], ['production', '7d', 'freq', 'is:unresolved boom']);
+  const out = await call('GET /issues', 'q=boom&environment=production&period=14d&sort=freq') as { issues: { shortId: string }[]; hits: Record<string, number>; cursors: Record<string, string> };
+  const web = calls.find((c) => c.query.project === 'web')!;
+  assert.deepEqual([web.query.environment, web.query.statsPeriod, web.query.sort, web.query.query], [['production'], '14d', 'freq', 'is:unresolved boom']);
   assert.deepEqual([out.hits, out.cursors], [{ web: 40 }, { web: '0:25:0' }]);
   // freq sort: WEB-4 (api) has 400 events, WEB-2 200, WEB-1 100.
   assert.deepEqual(out.issues.map((i) => i.shortId), ['WEB-4', 'WEB-2', 'WEB-1']);
@@ -71,6 +75,15 @@ test('/issues passes environment, period and sort, and reports hits and cursors 
   assert.ok(odd);
   assert.equal(calls.at(-1)!.query.statsPeriod, '24h');
   await assert.rejects(async () => call('GET /issues', 'environment=a%26b'), /not an environment/);
+});
+
+test('/issues takes several projects and environments', async () => {
+  const { call, calls } = setup({ ...SETTINGS, defaultProject: 'web, api, worker' });
+  await call('GET /issues', 'project=web&project=api&environment=production&environment=prod');
+  assert.deepEqual(calls.map((c) => c.query.project).sort(), ['api', 'web']);
+  assert.deepEqual(calls.map((c) => c.query.environment), [['production', 'prod'], ['production', 'prod']]);
+  await assert.rejects(async () => call('GET /issues', 'project=web&project=other'), /not in the project list/);
+  await assert.rejects(async () => call('GET /issues', 'environment=prod&environment=a%26b'), /not an environment/);
 });
 
 test('/runs maps runs to rows by link label: running beats done, failed runs do not block a new start', async () => {
@@ -97,7 +110,7 @@ test('/issues of one project asks for unresolved issues with the token and retur
   assert.deepEqual(out.issues.map((i) => i.shortId), ['WEB-1', 'WEB-2']);
   assert.deepEqual([out.issues[0].count, out.issues[0].userCount], [100, 10]);
   assert.equal(out.nextCursor, '0:25:0');
-  assert.equal(calls[0].path, '/api/0/projects/acme/web/issues/');
+  assert.deepEqual([calls[0].path, calls[0].query.project, calls[0].query.groupStatsPeriod], [ISSUES, 'web', '24h']);
   assert.equal(calls[0].query.query, 'is:unresolved TypeError');
   assert.equal(calls[0].conn.token, TOKEN);
   assert.equal(calls[0].conn.baseUrl, 'https://sentry.io');
@@ -112,11 +125,11 @@ test('/issues without a project reads every project, newest first', async () => 
   assert.deepEqual(out.issues.map((i) => i.shortId), ['WEB-4', 'WEB-2', 'WEB-1']);
   assert.deepEqual(out.errors, []);
   assert.equal(out.truncated, true); // web has a next page
-  assert.deepEqual(calls.filter((c) => c.path.endsWith('/issues/')).map((c) => c.path).sort(), ['/api/0/projects/acme/api/issues/', '/api/0/projects/acme/web/issues/']);
+  assert.deepEqual(calls.filter((c) => c.path === ISSUES).map((c) => c.query.project).sort(), ['api', 'web']);
 });
 
 test('a project that fails is reported next to the ones that work; the same failure everywhere is one error', async () => {
-  const some = setup({ ...SETTINGS, defaultProject: 'web,api' }, (p, q) => { if (p.includes('/api/issues/')) throw new Error('API down'); return answer(p, q); });
+  const some = setup({ ...SETTINGS, defaultProject: 'web,api' }, (p, q) => { if (isIssuesOf(p, q, 'api')) throw new Error('API down'); return answer(p, q); });
   const out = (await some.call('GET /issues')) as { issues: unknown[]; errors: { project: string; message: string }[] };
   assert.equal(out.issues.length, 2);
   assert.deepEqual(out.errors, [{ project: 'api', message: 'API down' }]);
@@ -168,7 +181,7 @@ test('search_issues lists unresolved issues for agents, in any project of the or
   const { tools, calls } = setup({ ...SETTINGS, defaultProject: 'web' });
   const text = (await tools.search_issues.handler({ query: 'TypeError', project: 'api' })) as string;
   assert.match(text, /WEB-4 \[error\] TypeError 4 · api ·/);
-  assert.equal(calls[0].path, '/api/0/projects/acme/api/issues/');
+  assert.deepEqual([calls[0].path, calls[0].query.project, calls[0].query.statsPeriod], [ISSUES, 'api', '14d']);
   const web = (await tools.search_issues.handler({})) as string;
   assert.match(web, /more results/);
   const none = setup(SETTINGS, () => []);

@@ -71,28 +71,31 @@ export const FailureAlert = ({ message, lastLoaded, onRetry }: FailureProps) => 
 };
 
 type EmptyProps = {
-  project?: string;
+  /** The slugs picked; none means all projects. */
+  projects: string[];
   period: string;
-  /** Issues seen in the last 7 days, when known and the period is shorter. */
-  seenIn7d?: number;
-  onSevenDays: () => void;
+  /** Issues seen in the last 14 days, when known and the period is shorter. */
+  seenIn14d?: number;
+  onFourteenDays: () => void;
   onAllProjects: () => void;
 };
 
-export const EmptyState = ({ project, period, seenIn7d, onSevenDays, onAllProjects }: EmptyProps) => (
+const toProjectsText = (projects: string[]) => (projects.length > 1 ? 'the picked projects' : projects[0] ?? 'any project');
+
+export const EmptyState = ({ projects, period, seenIn14d, onFourteenDays, onAllProjects }: EmptyProps) => (
   <BaseEmptyState
-    title={`No unresolved errors in ${project ?? 'any project'} in the last ${period}`}
-    help={seenIn7d && period !== '7d' ? `${seenIn7d} were seen in the last 7 days.` : 'New errors show up here when Sentry reports them.'}
+    title={`No unresolved errors in ${toProjectsText(projects)} in the last ${period}`}
+    help={seenIn14d && period !== '14d' ? `${seenIn14d} were seen in the last 14 days.` : 'New errors show up here when Sentry reports them.'}
     action={(
       <ButtonGroup>
-        {period !== '7d' && <Button
+        {period !== '14d' && <Button
           size="small"
-          onClick={onSevenDays}
-                            >show 7d</Button>}
-        {project && <Button
+          onClick={onFourteenDays}
+                             >show 14d</Button>}
+        {!!projects.length && <Button
           size="small"
           onClick={onAllProjects}
-                    >all projects</Button>}
+                              >all projects</Button>}
       </ButtonGroup>
     )}
   />

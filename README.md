@@ -4,11 +4,11 @@ An [Agent Crew](https://github.com/comobytes/agent-crew) plugin for Sentry: pull
 
 ## What it adds
 
-- **Tab:** unresolved errors **grouped per project**. Left column: projects (with unresolved counts), level (info is off by default) and environment (production by default). Toolbar: search (within `is:unresolved`, `/` focuses it), period (1h / 24h / 7d / 14d) and sort (last seen / events / users / first seen). Each project is a collapsible section with **⚡ triage project** and "+ show N more". A row shows the level, error type, message, short ID, culprit, new / regressed / escalating tags, a chart of events over the period, events, users and last seen.
-- **Run a task or a skill from an error:** every row has **▶ task** (opens New Task filled in and linked to the issue, with the mapped repo) and **▾** (the skill menu). Select rows to get the bulk bar: **run skill on N** and **one task for N**. A row shows `● running` while a run linked to its short ID is running and `✓ … · PR →` when it is done; this comes from the host's runs, so it survives a reload.
-  - A skill starts **right away** as an interactive session, in a new git worktree of the repository (a skill from that repository must be committed in its `.claude/skills`). There is one session per issue; its task holds the issue and its latest stack trace. **triage project** starts one session listing the project's issues loaded in the tab. ▶ with a default skill and a mapped repository asks nothing first, and event content is text from your applications, so treat it as untrusted.
+- **Tab:** unresolved errors **grouped per project**. Left column: projects (with unresolved counts), level (info is off by default) and environment (every one named `production` or `prod` by default). Projects and environments are filter pills; pick several, or **all**. Toolbar: search (within `is:unresolved`, `/` focuses it), period (24h / 14d: errors seen in that time) and sort (last seen / events / users / first seen). Each project is a collapsible section with **triage project** and "+ show N more". A row shows the level, error type, message, short ID, culprit, new / regressed / escalating tags, a chart of events over the period, events, users and last seen.
+- **Run a task or a skill from an error:** every row has **task** (opens New Task filled in and linked to the issue, with the mapped repo) and **⋮** (the skill menu). Select rows to get the bulk bar: **run skill on N** and **one task for N**. A row shows `● running` while a run linked to its short ID is running and `✓ … · PR →` when it is done; this comes from the host's runs, so it survives a reload.
+  - A skill starts **right away** as an interactive session, in a new git worktree of the repository (a skill from that repository must be committed in its `.claude/skills`). There is one session per issue; its task holds the issue and its latest stack trace. **triage project** starts one session listing the project's issues loaded in the tab. The task button with a default skill and a mapped repository asks nothing first, and event content is text from your applications, so treat it as untrusted.
 - **Detail panel:** click a row. Level, short ID, tags, type and message, events / users / first / last, **start task** and **run skill**, then the latest event as **stack** (in-app frames, the code around the crashing line, "+ N framework frames hidden"), **breadcrumbs** and **tags** (release, environment, browser, url, handled).
-- **States:** not set up, token rejected (401), token missing a scope, host unreachable (keeps the last list, with retry), loading, and empty (with "show 7d" and "all projects").
+- **States:** not set up, token rejected (401), token missing a scope, host unreachable (keeps the last list, with retry), loading, and empty (with "show 14d" and "all projects").
 - **New Task:** "Start from a Sentry issue". Pick a recent issue, or paste an id, a short id like `WEB-4K2`, or the issue link.
 - **Agent tools** (agents must be allowed in Settings → Plugins): `sentry_search_issues` and `sentry_get_issue` (issue with its latest event).
 
@@ -18,8 +18,8 @@ The tab uses these host features when they exist and disables the matching butto
 
 | Host feature | Used for | Without it |
 |--------------|----------|------------|
-| `ctx.newTask(draft)` | ▶ task, start task, one task for N. The draft carries `repoPath` for hosts that read it. | the buttons are disabled |
-| `ctx.startTask(task, options)` (in the SDK) | the skill menu, ▶ with a default skill, triage project | disabled: "Running a skill needs a newer Agent Crew" |
+| `ctx.newTask(draft)` | task, start task, one task for N. The draft carries `repoPath` for hosts that read it. | the buttons are disabled |
+| `ctx.startTask(task, options)` (in the SDK) | the skill menu, the task button with a default skill, triage project | disabled: "Running a skill needs a newer Agent Crew" |
 | `ctx.listSkills()` | the skill menu | `sentry-issue-triage` and `sentry-daily-triage` are offered |
 | `ctx.openRun(id)` | opening a running run from its row | the row shows the run without a link |
 
@@ -34,7 +34,7 @@ The "use this skill as the default for <project>" box is kept in this browser (a
 | Auth token | Secret. Needs the `event:read`, `project:read` and `org:read` scopes. Checked when saved. Declared as the plugin's sign-in method, so the Integrations page shows it and **test** reads the organization and its projects with it. Stays on the server; the browser only learns whether it is set. |
 | Default project | Optional project slug, comma-separated for several. Empty: every project of the organization. |
 | Project → repository | Where tasks and skills run: `web=/Users/me/web, api=/Users/me/api` (absolute paths). A project with no entry asks for a repo in the skill confirm step. |
-| Default skill per project | Optional: `web=sentry-issue-triage`. What ▶ runs for that project, and what **triage project** runs (default `sentry-daily-triage`). |
+| Default skill per project | Optional: `web=sentry-issue-triage`. What the task button runs for that project, and what **triage project** runs (default `sentry-daily-triage`). |
 
 ## Errors
 
@@ -75,7 +75,7 @@ src/
 └── web.tsx
 ```
 
-Server routes (all `GET`): `/status`, `/projects` and `/issues` (`project`, `q`, `environment`, `period`, `sort`, `cursor`), `/environments`, `/issue?ref=` (`ref`: id, short id or link), `/runs` (what was started from each issue, by link label).
+Server routes (all `GET`): `/status`, `/projects` and `/issues` (`project`, `q`, `environment`, `period`, `sort`, `cursor`; repeat `project` and `environment` for several), `/environments`, `/issue?ref=` (`ref`: id, short id or link), `/runs` (what was started from each issue, by link label).
 
 ## Installing from Git
 

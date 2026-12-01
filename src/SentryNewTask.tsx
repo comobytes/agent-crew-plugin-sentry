@@ -29,7 +29,7 @@ export const SentryNewTask = ({ ctx, open, linked, onPick, onClear }: NewTaskPro
     ctx.api<SentryStatus>('/status').then(async (s) => {
       setStatus(s);
       if (s.configured) {
-        const r = await ctx.api<SentryListResult>('/issues').catch((e: Error) => { setError(e.message); return null; });
+        const r = await ctx.api<SentryListResult>('/issues?period=14d').catch((e: Error) => { setError(e.message); return null; });
         setList(r?.issues ?? []);
       }
     }).catch((e: Error) => setStatus({ configured: false, error: e.message, organization: '', projects: [] }));

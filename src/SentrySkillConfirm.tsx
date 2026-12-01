@@ -79,7 +79,7 @@ export const SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCan
             <Checkbox
               checked={makeDefault}
               onChange={(e) => setMakeDefault(e.target.checked)}
-            >use this skill as the default for {defaultFor} (▶ runs it)</Checkbox>
+            >use this skill as the default for {defaultFor} (the task button runs it)</Checkbox>
           </Field>
         )}
         <Note>{sessions > 1 ? `starts ${sessions} sessions` : 'starts a session'} right away, in its own worktree (a skill from the repo must be committed) · shows up in Run</Note>

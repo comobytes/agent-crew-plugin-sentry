@@ -12,7 +12,7 @@ const CONTEXT_FRAMES = 6;
 const MAX_CRUMBS = 30;
 const MAX_RUNS = 500;
 
-export const PERIODS = ['1h', '24h', '7d', '14d'] as const;
+export const PERIODS = ['24h', '14d'] as const;
 export const SORTS = ['date', 'freq', 'user', 'new'] as const;
 export const DEFAULT_PERIOD = '24h';
 
@@ -102,6 +102,9 @@ export const toSortFromInput = (v: unknown): string => {
   const s = String(v ?? '').trim();
   return (SORTS as readonly string[]).includes(s) ? s : 'date';
 };
+
+/** The environments picked, each one checked; none means all. */
+export const toEnvironmentsFromInput = (v: unknown): string[] => [...new Set([v].flat().flatMap((one) => toEnvironmentFromInput(one) ?? []))];
 
 /** An environment name, or undefined for "all". Names end up in a query string only, but keep them plain. */
 export const toEnvironmentFromInput = (v: unknown): string | undefined => {

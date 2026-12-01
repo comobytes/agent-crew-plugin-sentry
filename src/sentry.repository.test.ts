@@ -20,11 +20,12 @@ test('the next cursor comes from the Link header, only when results="true"', () 
 test('a request is a GET with the bearer token and no redirects', async () => {
   const seen: { url: string; init: RequestInit }[] = [];
   globalThis.fetch = (async (u: URL, init: RequestInit) => { seen.push({ url: String(u), init }); return new Response('[]'); }) as typeof fetch;
-  await sentryRepository.json(conn, '/api/0/projects/acme/web/issues/', { query: 'is:unresolved foo', limit: 25 });
+  await sentryRepository.json(conn, '/api/0/organizations/acme/issues/', { query: 'is:unresolved foo', limit: 25, environment: ['production', 'prod'] });
   assert.equal(seen[0].init.method, 'GET');
   assert.equal(seen[0].init.redirect, 'error');
   assert.deepEqual(seen[0].init.headers, { Authorization: 'Bearer sntrys_secret', Accept: 'application/json', 'User-Agent': 'agent-crew-sentry-plugin' });
   assert.equal(new URL(seen[0].url).searchParams.get('query'), 'is:unresolved foo');
+  assert.deepEqual(new URL(seen[0].url).searchParams.getAll('environment'), ['production', 'prod']);
   assert.equal(new URL(seen[0].url).host, 'sentry.io');
 });
 
@@ -37,7 +38,7 @@ test('only the known read endpoints are requested', async () => {
   const calls = stubSentry(() => ({ body: [] }));
   for (const path of [
     '/api/0/issues/1/comments/', '/api/0/issues/1/hashes/', '/api/0/issues/abc/', '/api/0/projects/a/b/keys/', '/api/0/organizations/a/members/',
-    '/api/0/projects/../../x/issues/', '/api/0/organizations/', '/api/0/auth-tokens/', '/api/0/organizations/a/shortids/../x/',
+    '/api/0/projects/../../x/issues/', '/api/0/projects/a/b/issues/', '/api/0/organizations/', '/api/0/auth-tokens/', '/api/0/organizations/a/shortids/../x/',
   ]) {
     await assert.rejects(sentryRepository.json(conn, path), /Refusing to request/);
   }

@@ -1,7 +1,9 @@
-import { Checkbox, Tooltip } from 'antd';
+import { Checkbox, Space, Tooltip } from 'antd';
+import { MoreOutlined, RightCircleOutlined } from '@ant-design/icons';
 import styled from 'styled-components';
 import { Button } from '@comobytes/agent-crew-ui/Button';
 import { Chip } from '@comobytes/agent-crew-ui/Chip';
+import { IconButton } from '@comobytes/agent-crew-ui/IconButton';
 import { StatusDot } from '@comobytes/agent-crew-ui/StatusDot';
 import { COLOR } from '@comobytes/agent-crew-ui/theme/tokens';
 import type { SentryCtx, SkillInfo } from './sentry.host';
@@ -59,9 +61,6 @@ const Action = styled.div`
 const SparkWrap = styled.div`
   @media (max-width: 900px) { display: none; }
 `;
-const Compact = styled.div`
-  display: inline-flex;
-`;
 
 /** "TypeError: x is undefined" → the type in bold and the message. */
 const toTypeAndMessage = (title: string): { type: string; message: string } => {
@@ -116,12 +115,13 @@ const RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkil
   }
   const canSkill = !!ctx.startTask;
   const main = defaultSkill && canSkill ? () => onSkill(defaultSkill) : onTask;
-  const mainLabel = defaultSkill && canSkill ? `▶ ${defaultSkill}` : '▶ task';
+  const mainLabel = defaultSkill && canSkill ? defaultSkill : 'task';
   return (
-    <Compact>
+    <Space.Compact>
       <Tooltip title={ctx.newTask || (defaultSkill && canSkill) ? undefined : 'Starting a task needs a newer Agent Crew'}>
         <Button
           size="small"
+          icon={<RightCircleOutlined />}
           busy={busy}
           disabled={!ctx.newTask && !(defaultSkill && canSkill)}
           onClick={main}
@@ -135,14 +135,15 @@ const RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkil
         onPick={onSkill}
       >
         {({ disabled }) => (
-          <Button
-            size="small"
+          <IconButton
+            size={24}
             disabled={disabled}
-            aria-label={`Run a skill on ${issue.shortId}`}
-          >▾</Button>
+            label={`Run a skill on ${issue.shortId}`}
+            icon={<MoreOutlined />}
+          />
 )}
       </SkillDropdown>
-    </Compact>
+    </Space.Compact>
   );
 };
 

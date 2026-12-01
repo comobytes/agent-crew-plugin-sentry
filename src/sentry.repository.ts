@@ -1,7 +1,8 @@
 import { toNextCursorFromLink } from './sentry.mappers.js';
 
 export type SentryConn = { baseUrl: string; token: string };
-export type SentryQuery = Record<string, string | number>;
+/** A list is sent as a repeated parameter. */
+export type SentryQuery = Record<string, string | number | string[]>;
 export type SentryPage = { data: unknown; nextCursor?: string; /** Total matches, from the `X-Hits` header. */ hits?: number };
 
 export type SentryRepository = {
@@ -17,7 +18,7 @@ const ALLOWED = [
   new RegExp(`^/api/0/organizations/${SEG}/projects/$`),
   new RegExp(`^/api/0/organizations/${SEG}/environments/$`),
   new RegExp(`^/api/0/organizations/${SEG}/shortids/[A-Za-z0-9_-]+/$`),
-  new RegExp(`^/api/0/projects/${SEG}/${SEG}/issues/$`),
+  new RegExp(`^/api/0/organizations/${SEG}/issues/$`),
   /^\/api\/0\/issues\/\d+\/$/,
   /^\/api\/0\/issues\/\d+\/events\/latest\/$/,
 ];
@@ -42,7 +43,7 @@ export const toErrorFromResponse = (status: number, headers: Headers, detail: st
 async function get(conn: SentryConn, path: string, query: SentryQuery): Promise<Response> {
   if (!ALLOWED.some((re) => re.test(path))) throw new Error(`Refusing to request ${path}`);
   const url = new URL(`${conn.baseUrl}${path}`);
-  for (const [k, v] of Object.entries(query)) url.searchParams.set(k, String(v));
+  for (const [k, v] of Object.entries(query)) for (const one of [v].flat()) url.searchParams.append(k, String(one));
   let res: Response;
   try {
     res = await globalThis.fetch(url, {
