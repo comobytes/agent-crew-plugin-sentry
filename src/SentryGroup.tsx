@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { Button, Tooltip } from 'antd';
+import { Tooltip } from 'antd';
 import styled from 'styled-components';
-import { projectColor } from './SentrySidebar';
+import { Button } from '@comobytes/agent-crew-ui/Button';
+import { CardFrame } from '@comobytes/agent-crew-ui/Card';
+import { CHIP_TONES, type ChipTone } from '@comobytes/agent-crew-ui/Chip';
+import { COLOR, RADIUS } from '@comobytes/agent-crew-ui/theme/tokens';
+import { toProjectTone } from './SentrySidebar';
 import type { ProjectGroup } from './sentry.view';
 
-const Section = styled.section`
-  border: 1px solid ${({ theme }) => theme.token.colorBorderSecondary};
-  border-radius: ${({ theme }) => theme.token.borderRadiusLG}px;
+const Section = styled(CardFrame)`
   overflow: hidden;
 `;
 const Head = styled.div`
@@ -14,7 +16,6 @@ const Head = styled.div`
   gap: 10px;
   align-items: center;
   padding: 8px 12px;
-  background: ${({ theme }) => theme.token.colorFillQuaternary};
 `;
 const Toggle = styled.button`
   display: flex;
@@ -25,31 +26,33 @@ const Toggle = styled.button`
   padding: 0;
   border: 0;
   background: transparent;
-  color: ${({ theme }) => theme.token.colorText};
+  color: ${COLOR.text};
+  font: inherit;
   text-align: left;
   cursor: pointer;
 `;
-const Tile = styled.span<{ $color: string }>`
+const Tile = styled.span<{ $tone: ChipTone }>`
   display: inline-grid;
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: var(--ac-radius-chip, 3px);
-  background: ${({ $color }) => $color};
-  color: ${({ theme }) => theme.token.colorBgBase};
+  border: 1px solid ${({ $tone }) => CHIP_TONES[$tone].line};
+  border-radius: ${RADIUS.chip};
+  background: ${({ $tone }) => CHIP_TONES[$tone].bg};
+  color: ${({ $tone }) => CHIP_TONES[$tone].fg};
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
 `;
 const Meta = styled.span`
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.muted};
   font-size: 12px;
 `;
 const Foot = styled.div`
   display: flex;
   justify-content: center;
   padding: 6px;
-  border-top: 1px solid ${({ theme }) => theme.token.colorBorderSecondary};
+  border-top: 1px solid ${COLOR.line};
 `;
 
 export type SentryGroupProps = {
@@ -78,7 +81,7 @@ export const SentryGroup = ({ group, environment, hits, open, hidden, loadingMor
         onClick={onToggle}
       >
         <span aria-hidden>{open ? '▾' : '▸'}</span>
-        <Tile $color={projectColor(group.slug)}>{group.name.slice(0, 2)}</Tile>
+        <Tile $tone={toProjectTone(group.slug)}>{group.name.slice(0, 2)}</Tile>
         <strong>{group.name}</strong>
         <Meta>{[group.platform, environment].filter(Boolean).join(' · ')}</Meta>
         <Meta>{group.issues.length}{hits !== undefined && hits > group.issues.length ? ` of ${hits}` : ''} unresolved</Meta>
@@ -86,7 +89,7 @@ export const SentryGroup = ({ group, environment, hits, open, hidden, loadingMor
       <Tooltip title={triage.reason}>
         <Button
           size="small"
-          loading={triage.busy}
+          busy={triage.busy}
           disabled={!triage.enabled}
           onClick={onTriage}
         >
@@ -98,9 +101,9 @@ export const SentryGroup = ({ group, environment, hits, open, hidden, loadingMor
     {open && hidden > 0 && (
       <Foot>
         <Button
-          type="link"
+          kind="link"
           size="small"
-          loading={loadingMore}
+          busy={loadingMore}
           onClick={onMore}
         >+ show {hidden} more</Button>
       </Foot>

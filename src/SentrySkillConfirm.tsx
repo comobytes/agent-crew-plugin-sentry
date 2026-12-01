@@ -1,28 +1,32 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
-import { Checkbox, Input, Modal } from 'antd';
+import { Checkbox, Input } from 'antd';
 import styled from 'styled-components';
+import { Modal } from '@comobytes/agent-crew-ui/Modal';
+import { COLOR, RADIUS } from '@comobytes/agent-crew-ui/theme/tokens';
 
 const Field = styled.label`
   display: grid;
   gap: 4px;
   margin-top: 12px;
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.text2};
   font-size: 12px;
 `;
 const Summary = styled.div`
-  padding: 8px;
-  border-radius: ${({ theme }) => theme.token.borderRadius}px;
-  background: ${({ theme }) => theme.token.colorFillQuaternary};
-  color: ${({ theme }) => theme.token.colorText};
+  padding: 8px 12px;
+  border: 1px solid ${COLOR.line};
+  border-radius: ${RADIUS.control};
+  background: ${COLOR.inset};
+  color: ${COLOR.text};
+  white-space: pre-line;
   word-break: break-word;
 `;
 const Note = styled.div`
   margin-top: 12px;
-  color: ${({ theme }) => theme.token.colorTextTertiary};
+  color: ${COLOR.muted};
   font-size: 12px;
 `;
 const Warn = styled.span`
-  color: ${({ theme }) => theme.token.colorWarning};
+  color: ${COLOR.warn};
 `;
 
 export type SkillConfirmProps = {
@@ -49,6 +53,7 @@ export const SkillConfirm = ({ skill, summary, repo, sessions, defaultFor, onCan
   return (
     <Modal
       open
+      size="picker"
       title={`Run ${skill}`}
       okText="run skill ⌘↵"
       okButtonProps={{ disabled: !canRun }}

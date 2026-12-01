@@ -1,15 +1,18 @@
 import { Checkbox, Select } from 'antd';
 import styled from 'styled-components';
+import { CHIP_TONES, type ChipTone } from '@comobytes/agent-crew-ui/Chip';
+import { SectionTitle } from '@comobytes/agent-crew-ui/SectionTitle';
+import { COLOR, RADIUS } from '@comobytes/agent-crew-ui/theme/tokens';
 import { countLevels, LEVELS } from './sentry.view';
 import type { SentryIssue, SentryProject } from './sentry.types';
 
-const COLORS = ['#3d8bfd', '#9b6bff', '#2fb67c', '#e8a33d', '#e0566b', '#35b6c9'];
+const TONES: ChipTone[] = ['blue', 'violet', 'accent', 'cyan'];
 
-/** A stable colour per project slug, for its mark. */
-export const projectColor = (slug: string): string => {
+/** A stable chip tone per project slug, for its mark. */
+export const toProjectTone = (slug: string): ChipTone => {
   let h = 0;
   for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return COLORS[h % COLORS.length];
+  return TONES[h % TONES.length];
 };
 
 const Side = styled.aside`
@@ -19,34 +22,34 @@ const Side = styled.aside`
   min-width: 0;
 `;
 const Title = styled.div`
-  margin-bottom: 4px;
-  color: ${({ theme }) => theme.token.colorTextTertiary};
-  font-size: 11px;
-  text-transform: uppercase;
+  margin-bottom: 8px;
 `;
 const Item = styled.button<{ $active: boolean }>`
   display: flex;
   gap: 8px;
   align-items: center;
   width: 100%;
-  padding: 4px 8px;
+  min-height: 32px;
+  padding: 0 10px;
   border: 0;
-  border-radius: ${({ theme }) => theme.token.borderRadiusSM}px;
-  background: ${({ $active, theme }) => ($active ? theme.token.colorFillSecondary : 'transparent')};
-  color: ${({ theme }) => theme.token.colorText};
+  border-radius: ${RADIUS.control};
+  background: ${({ $active }) => ($active ? COLOR.panelActive : 'transparent')};
+  color: ${({ $active }) => ($active ? COLOR.primary : COLOR.text2)};
+  font: inherit;
+  font-weight: ${({ $active }) => ($active ? 700 : 400)};
   text-align: left;
   cursor: pointer;
-  &:hover { background: ${({ theme }) => theme.token.colorFillTertiary}; }
+  &:hover { color: ${COLOR.primary}; }
 `;
-const Mark = styled.span<{ $color: string }>`
+const Mark = styled.span<{ $tone: ChipTone }>`
   width: 8px;
   height: 8px;
-  border-radius: var(--ac-radius-chip, 3px);
-  background: ${({ $color }) => $color};
+  border-radius: ${RADIUS.chip};
+  background: ${({ $tone }) => CHIP_TONES[$tone].fg};
 `;
 const Count = styled.span`
   margin-left: auto;
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.muted};
   font-size: 12px;
 `;
 const LevelRow = styled.div`
@@ -55,9 +58,9 @@ const LevelRow = styled.div`
   align-items: center;
 `;
 const Hint = styled.div`
-  padding: 0 8px;
-  color: ${({ theme }) => theme.token.colorTextTertiary};
-  font-size: 12px;
+  padding: 4px 10px 0;
+  color: ${COLOR.muted};
+  font-size: 11px;
 `;
 
 export type SentrySidebarProps = {
@@ -83,7 +86,7 @@ export const SentrySidebar = ({ projects, project, levels, issues, environment, 
   return (
     <Side>
       <div>
-        <Title>projects</Title>
+        <Title><SectionTitle title="projects" /></Title>
         <Item
           type="button"
           $active={!project}
@@ -99,7 +102,7 @@ export const SentrySidebar = ({ projects, project, levels, issues, environment, 
             $active={project?.toLowerCase() === p.slug.toLowerCase()}
             onClick={() => onProject(p.slug)}
           >
-            <Mark $color={projectColor(p.slug)} />
+            <Mark $tone={toProjectTone(p.slug)} />
             {p.name}
             <Count>{p.unresolved ?? ''}</Count>
           </Item>
@@ -107,7 +110,7 @@ export const SentrySidebar = ({ projects, project, levels, issues, environment, 
         <Hint title="Set the project list in Settings → Plugins → Sentry (Default project)">+ choose projects: Settings → Plugins</Hint>
       </div>
       <div>
-        <Title>level</Title>
+        <Title><SectionTitle title="level" /></Title>
         {LEVELS.map((l) => (
           <LevelRow key={l}>
             <Checkbox
@@ -119,9 +122,9 @@ export const SentrySidebar = ({ projects, project, levels, issues, environment, 
         ))}
       </div>
       <div>
-        <Title>environment</Title>
+        <Title><SectionTitle title="environment" /></Title>
         <Select
-          size="small"
+          aria-label="Environment"
           value={environment}
           options={envOptions}
           onChange={onEnvironment}

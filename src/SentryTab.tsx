@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, Drawer, Input, Segmented, Select, message } from 'antd';
+import { Drawer, Segmented, Select, type InputRef } from 'antd';
 import styled from 'styled-components';
-import type { WebPluginContext } from '@comobytes/agent-crew-sdk/web';
-import { PageHeader } from '@comobytes/agent-crew-ui/PageHeader';
+import { Banner } from '@comobytes/agent-crew-ui/Banner';
+import { Button } from '@comobytes/agent-crew-ui/Button';
 import { Chip } from '@comobytes/agent-crew-ui/Chip';
+import { PageHeader } from '@comobytes/agent-crew-ui/PageHeader';
+import { SearchInput } from '@comobytes/agent-crew-ui/SearchInput';
+import { useToast } from '@comobytes/agent-crew-ui/useToast';
+import { COLOR, RADIUS } from '@comobytes/agent-crew-ui/theme/tokens';
+import type { WebPluginContext } from '@comobytes/agent-crew-sdk/web';
 import { timeAgo } from './SentryBits';
 import { SentryDetail } from './SentryDetail';
 import { SentryGroup } from './SentryGroup';
@@ -26,7 +31,7 @@ const Page = styled.div`
   gap: 16px;
 `;
 const Muted = styled.span`
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.muted};
   font-size: 12px;
 `;
 const Body = styled.div`
@@ -47,7 +52,7 @@ const Toolbar = styled.div`
   gap: 8px;
   align-items: center;
 `;
-const Search = styled(Input)`
+const Search = styled.div`
   flex: 1 1 220px;
 `;
 const Bulk = styled.div`
@@ -56,9 +61,9 @@ const Bulk = styled.div`
   gap: 8px;
   align-items: center;
   padding: 8px 12px;
-  border: 1px solid ${({ theme }) => theme.token.colorPrimaryBorder};
-  border-radius: ${({ theme }) => theme.token.borderRadius}px;
-  background: ${({ theme }) => theme.token.colorPrimaryBg};
+  border: 1px solid ${COLOR.tintAccentLine};
+  border-radius: ${RADIUS.card};
+  background: ${COLOR.tintAccentBg};
 `;
 
 /** What a skill run is about: some issues, or a whole project. */
@@ -112,7 +117,8 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   const [seenIn7d, setSeenIn7d] = useState<number | undefined>();
   /** Answers of an older request are dropped: only the latest request may change the list. */
   const request = useRef(0);
-  const searchRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<InputRef>(null);
+  const toast = useToast();
 
   const filters = useMemo(() => ({ q, environment, period, sort }), [q, environment, period, sort]);
   const ready = !!status?.configured;
@@ -233,7 +239,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
         }
       }
     } catch (e) {
-      void message.error(`Could not run ${skill}: ${(e as Error).message}`);
+      toast.error(`Could not run ${skill}: ${(e as Error).message}`);
     } finally {
       keys.forEach((k) => markBusy(k, false));
       setTimeout(loadRuns, 1000);
@@ -258,7 +264,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
       setIssues((cur) => [...cur, ...r.issues.filter((i) => !cur.some((c) => c.id === i.id))]);
       setCursors((cur) => { const next = { ...cur }; if (r.nextCursor) next[slug] = r.nextCursor; else delete next[slug]; return next; });
     } catch (e) {
-      void message.error((e as Error).message);
+      toast.error((e as Error).message);
     } finally { setLoadingMore((cur) => cur.filter((s) => s !== slug)); }
   };
 
@@ -271,6 +277,8 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   const toggleChecked = (id: string, on: boolean) => setChecked((cur) => (on ? [...cur, id] : cur.filter((c) => c !== id)));
   const toggleGroup = (slug: string) => setClosed((cur) => (cur.includes(slug) ? cur.filter((s) => s !== slug) : [...cur, slug]));
   const commitSearch = () => setQ(qDraft.trim());
+  // Clearing applies at once; typed text waits for Enter or blur.
+  const handleSearch = (value: string) => { setQDraft(value); if (!value) setQ(''); };
 
   if (!status) return null;
   if (!status.configured) return (
@@ -308,7 +316,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
         {lastLoaded && <Muted>synced {timeAgo(new Date(lastLoaded).toISOString())}</Muted>}
         <Button
           size="large"
-          loading={loading}
+          busy={loading}
           onClick={() => void load()}
         >refresh</Button>
         <Button
@@ -332,24 +340,25 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
         />
         <Main>
           <Toolbar>
-            <Search
-              ref={searchRef as never}
-              prefix="is:unresolved"
-              placeholder="search (press / to focus)"
-              allowClear
-              value={qDraft}
-              onChange={(e) => setQDraft(e.target.value)}
-              onPressEnter={commitSearch}
-              onBlur={commitSearch}
-            />
+            <Search>
+              <SearchInput
+                ref={searchRef}
+                hint="/"
+                placeholder="search is:unresolved errors"
+                value={qDraft}
+                onValue={handleSearch}
+                onPressEnter={commitSearch}
+                onBlur={commitSearch}
+              />
+            </Search>
             <Segmented
-              size="small"
+              aria-label="Period"
               value={period}
               options={[...PERIOD_OPTIONS]}
               onChange={(v) => setPeriod(String(v))}
             />
             <Select
-              size="small"
+              aria-label="Sort"
               value={sort}
               options={SORT_OPTIONS.map((o) => ({ value: o.value, label: `sort: ${o.label}` }))}
               onChange={setSort}
@@ -377,7 +386,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
               >one task for {checked.length}</Button>
               <Button
                 size="small"
-                type="text"
+                kind="text"
                 onClick={() => setChecked([])}
               >esc</Button>
             </Bulk>
@@ -388,17 +397,15 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
             onRetry={() => void load()}
                       />}
           {errors.map((e) => (
-            <Alert
+            <Banner
               key={e.project}
-              type="warning"
-              showIcon
-              message={`${e.project}: ${e.message}`}
+              tone="warn"
+              title={`${e.project}: ${e.message}`}
             />
-))}
-          {truncated && <Alert
-            type="info"
-            showIcon
-            message="Some projects have more issues than shown. Pick a project, or use + show more in its section."
+          ))}
+          {truncated && <Banner
+            tone="info"
+            title="Some projects have more issues than shown. Pick a project, or use + show more in its section."
                         />}
           {loading && !issues.length && <LoadingRows />}
           {empty && (

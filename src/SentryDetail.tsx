@@ -1,6 +1,9 @@
 import { Fragment, useEffect, useState } from 'react';
-import { Alert, Button, Skeleton, Tabs } from 'antd';
+import { Skeleton, Tabs } from 'antd';
 import styled from 'styled-components';
+import { Banner } from '@comobytes/agent-crew-ui/Banner';
+import { Button } from '@comobytes/agent-crew-ui/Button';
+import { COLOR, MONO, RADIUS } from '@comobytes/agent-crew-ui/theme/tokens';
 import { IssueFlags, LevelTag, timeAgo } from './SentryBits';
 import { SkillDropdown } from './SentrySkillMenu';
 import type { SentryCtx, SkillInfo } from './sentry.host';
@@ -22,24 +25,29 @@ const Heading = styled.h4`
   word-break: break-word;
 `;
 const Muted = styled.span`
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.text2};
   word-break: break-word;
 `;
 const FrameBox = styled.div<{ $inApp: boolean }>`
   padding-left: 8px;
-  border-left: 3px solid ${({ $inApp, theme }) => ($inApp ? theme.token.colorPrimary : theme.token.colorBorder)};
+  border-left: 3px solid ${({ $inApp }) => ($inApp ? COLOR.primary : COLOR.lineStrong)};
 `;
 const Code = styled.pre`
   margin: 4px 0 0;
-  padding: 8px;
+  padding: 10px 0;
   overflow-x: auto;
-  border-radius: ${({ theme }) => theme.token.borderRadius}px;
-  background: ${({ theme }) => theme.token.colorFillQuaternary};
-  font-size: 12px;
+  border: 1px solid ${COLOR.line};
+  border-radius: ${RADIUS.control};
+  background: ${COLOR.editorBg};
+  color: ${COLOR.text};
+  font: 12px/20px ${MONO};
 `;
 const CodeLine = styled.div<{ $hit: boolean }>`
-  background: ${({ $hit, theme }) => ($hit ? theme.token.colorErrorBg : 'transparent')};
-  font-weight: ${({ $hit }) => ($hit ? 600 : 400)};
+  width: max-content;
+  min-width: 100%;
+  padding: 0 12px 0 0;
+  background: ${({ $hit }) => ($hit ? COLOR.tintRedBg : 'transparent')};
+  font-weight: ${({ $hit }) => ($hit ? 700 : 400)};
 `;
 const Table = styled.dl`
   display: grid;
@@ -47,7 +55,7 @@ const Table = styled.dl`
   gap: 4px 16px;
   margin: 0;
   dd { margin: 0; word-break: break-word; }
-  dt { color: ${({ theme }) => theme.token.colorTextSecondary}; }
+  dt { color: ${COLOR.muted}; }
 `;
 
 type FrameViewProps = { frame: SentryFrame };
@@ -86,7 +94,7 @@ const ExceptionView = ({ exception }: ExceptionProps) => {
         />
 ))}
       {hidden > 0 && <Button
-        type="link"
+        kind="link"
         size="small"
         onClick={() => setAll(true)}
                      >+ {hidden} framework frames hidden</Button>}
@@ -191,7 +199,7 @@ export const SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }: Se
       </Muted>
       <Line>
         <Button
-          type="primary"
+          kind="primary"
           size="small"
           disabled={!ctx.newTask || (!result && !error)}
           onClick={() => onTask(issue, event, result?.eventError ?? error ?? undefined)}
@@ -217,17 +225,15 @@ export const SentryDetail = ({ ctx, issue: listed, skills, onTask, onSkill }: Se
           rel="noreferrer"
                       >open in Sentry ↗</Button>}
       </Line>
-      {error && <Alert
-        type="error"
-        showIcon
-        message={error}
+      {error && <Banner
+        live
+        tone="bad"
+        title={error}
                 />}
-      {result?.eventError && <Alert
-        type="warning"
-        showIcon
-        message="The latest event could not be loaded"
-        description={result.eventError}
-                             />}
+      {result?.eventError && <Banner
+        tone="warn"
+        title="The latest event could not be loaded"
+                             >{result.eventError}</Banner>}
       {!result && !error && <Skeleton active />}
       {event && (
         <>

@@ -1,25 +1,22 @@
 import styled from 'styled-components';
-import type { GlobalToken } from 'antd/es/theme/interface';
-import { Chip, type ChipTone } from '@comobytes/agent-crew-ui/Chip';
+import { Chip, CHIP_TONES, type ChipTone } from '@comobytes/agent-crew-ui/Chip';
+import { COLOR, RADIUS } from '@comobytes/agent-crew-ui/theme/tokens';
 import { toSparkPoints } from './sentry.view';
 import type { SentryIssue } from './sentry.types';
 
-const LEVEL_COLOR = { fatal: 'magenta', error: 'red', warning: 'orange', info: 'blue' } as const;
-
-/** The colour of a level; levels the filter does not list read as muted. */
-export const levelColor = (token: GlobalToken, level: string): string => token[LEVEL_COLOR[level as keyof typeof LEVEL_COLOR] ?? 'colorTextTertiary'];
-
 const LEVEL_TONE: Record<string, ChipTone> = { fatal: 'violet', error: 'red', warning: 'amber', info: 'blue' };
+
+const toLevelTone = (level: string): ChipTone => LEVEL_TONE[level] ?? 'muted';
 
 type LevelTagProps = { level: string };
 
-export const LevelTag = ({ level }: LevelTagProps) => <Chip tone={LEVEL_TONE[level] ?? 'muted'}>{level}</Chip>;
+export const LevelTag = ({ level }: LevelTagProps) => <Chip tone={toLevelTone(level)}>{level}</Chip>;
 
 export const LevelBar = styled.span<{ $level: string }>`
   align-self: stretch;
   width: 3px;
-  border-radius: var(--ac-radius-chip, 3px);
-  background: ${({ $level, theme }) => levelColor(theme.token, $level)};
+  border-radius: ${RADIUS.chip};
+  background: ${({ $level }) => CHIP_TONES[toLevelTone($level)].fg};
 `;
 
 /** "3 minutes ago" for an ISO date; the raw text when it is not a date. */
@@ -35,7 +32,7 @@ export const timeAgo = (iso: string, now: number = Date.now()): string => {
 
 const Svg = styled.svg`
   flex: none;
-  color: ${({ theme }) => theme.token.colorTextTertiary};
+  color: ${COLOR.muted};
 `;
 
 /** Events over the period as a small line. */
@@ -69,7 +66,7 @@ export const Spark = ({ values, label }: SparkProps) => {
 };
 
 const Muted = styled.span`
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.text2};
 `;
 
 type IssueProps = { issue: SentryIssue };
@@ -83,8 +80,8 @@ export const IssueCounts = ({ issue }: IssueProps) => (
 /** new / regressed / escalating, as the row and the panel show them. */
 export const IssueFlags = ({ issue }: IssueProps) => (
   <>
-    {issue.isNew && <Chip>new</Chip>}
-    {issue.regressed && <Chip>regressed</Chip>}
-    {issue.escalating && <Chip>escalating</Chip>}
+    {issue.isNew && <Chip tone="cyan">new</Chip>}
+    {issue.regressed && <Chip tone="amber">regressed</Chip>}
+    {issue.escalating && <Chip tone="red">escalating</Chip>}
   </>
 );
