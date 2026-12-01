@@ -1,41 +1,38 @@
-import { Alert, Button } from 'antd';
 import { ButtonGroup } from '@comobytes/agent-crew-ui/ButtonGroup';
 import { EmptyState as BaseEmptyState } from '@comobytes/agent-crew-ui/EmptyState';
 import { ListSkeleton } from '@comobytes/agent-crew-ui/ListSkeleton';
 import styled from 'styled-components';
+import { Banner } from '@comobytes/agent-crew-ui/Banner';
+import { Button } from '@comobytes/agent-crew-ui/Button';
+import { COLOR } from '@comobytes/agent-crew-ui/theme/tokens';
 import { timeAgo } from './SentryBits';
 import { toFailureKind } from './sentry.view';
 
-const Box = styled.div`
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-  padding: 24px;
-  border: 1px dashed ${({ theme }) => theme.token.colorBorder};
-  border-radius: ${({ theme }) => theme.token.borderRadiusLG}px;
-`;
-const Muted = styled.span`
-  color: ${({ theme }) => theme.token.colorTextSecondary};
-`;
 const Code = styled.code`
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.text};
+`;
+const Step = styled.span`
+  display: block;
+  margin-top: 8px;
 `;
 
 /** Shown while no Sentry token or organization is set. Settings are saved in Settings → Plugins, not here. */
 type SetupStateProps = { reason?: string };
 
 export const SetupState = ({ reason }: SetupStateProps) => (
-  <Box>
-    <strong>Connect Sentry to see your errors here</strong>
-    {reason && <Muted>{reason}</Muted>}
-    <Muted>In Settings → Plugins → Sentry, fill in:</Muted>
-    <ul>
-      <li>Sentry base URL and Organization slug</li>
-      <li>Auth token with the <Code>event:read</Code>, <Code>project:read</Code> and <Code>org:read</Code> scopes</li>
-      <li>Default project (optional) and Project → repository, so tasks and skills know where to run</li>
-    </ul>
-    <Muted>The token is stored on this machine and never sent to the browser.</Muted>
-  </Box>
+  <BaseEmptyState
+    command="sentry login"
+    title="Connect Sentry to see your errors here"
+    help={(
+      <>
+        {reason && <Step>{reason}</Step>}
+        <Step>In Settings → Plugins → Sentry, fill in the Sentry base URL and Organization slug.</Step>
+        <Step>The auth token needs the <Code>event:read</Code>, <Code>project:read</Code> and <Code>org:read</Code> scopes.</Step>
+        <Step>Default project (optional) and Project → repository tell tasks and skills where to run.</Step>
+        <Step>The token is stored on this machine and never sent to the browser.</Step>
+      </>
+    )}
+  />
 );
 
 export const LoadingRows = () => <ListSkeleton rows={4} />;
@@ -58,21 +55,18 @@ type FailureProps = {
 export const FailureAlert = ({ message, lastLoaded, onRetry }: FailureProps) => {
   const kind = toFailureKind(message);
   return (
-    <Alert
-      type="error"
-      showIcon
-      message={MESSAGES[kind]}
-      description={(
-        <>
-          <div>{message}</div>
-          {kind === 'unreachable' && <div>{lastLoaded ? `Showing the last loaded list from ${timeAgo(new Date(lastLoaded).toISOString())}. ` : ''}Check the base URL in Settings → Plugins → Sentry.</div>}
-        </>
-      )}
-      action={<Button
+    <Banner
+      live
+      tone="bad"
+      title={MESSAGES[kind]}
+      actions={<Button
         size="small"
         onClick={onRetry}
-              >retry</Button>}
-    />
+               >retry</Button>}
+    >
+      <div>{message}</div>
+      {kind === 'unreachable' && <div>{lastLoaded ? `Showing the last loaded list from ${timeAgo(new Date(lastLoaded).toISOString())}. ` : ''}Check the base URL in Settings → Plugins → Sentry.</div>}
+    </Banner>
   );
 };
 

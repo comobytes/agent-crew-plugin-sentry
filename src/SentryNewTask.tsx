@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { AutoComplete, Button, Flex, Tag, Typography } from 'antd';
+import { AutoComplete, Flex, Tag, Typography } from 'antd';
 import styled from 'styled-components';
+import { Button } from '@comobytes/agent-crew-ui/Button';
 import type { NewTaskProps } from '@comobytes/agent-crew-sdk/web';
 import { toDraftFromIssue } from './sentry.mappers';
 import type { SentryIssueResult, SentryListResult, SentryStatus } from './sentry.types';
@@ -80,7 +81,7 @@ export const SentryNewTask = ({ ctx, open, linked, onPick, onClear }: NewTaskPro
           />
         </Fill>
         <Button
-          loading={busy}
+          busy={busy}
           disabled={!text.trim()}
           onClick={() => void load(text.trim())}
         >Load</Button>

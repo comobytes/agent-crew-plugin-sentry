@@ -1,7 +1,10 @@
-import { Button, Checkbox, Tooltip } from 'antd';
+import { Checkbox, Tooltip } from 'antd';
 import styled from 'styled-components';
-import type { SentryCtx, SkillInfo } from './sentry.host';
+import { Button } from '@comobytes/agent-crew-ui/Button';
 import { Chip } from '@comobytes/agent-crew-ui/Chip';
+import { StatusDot } from '@comobytes/agent-crew-ui/StatusDot';
+import { COLOR } from '@comobytes/agent-crew-ui/theme/tokens';
+import type { SentryCtx, SkillInfo } from './sentry.host';
 import { IssueFlags, LevelBar, Spark, timeAgo } from './SentryBits';
 import { SkillDropdown } from './SentrySkillMenu';
 import type { SentryIssue, SentryRunState } from './sentry.types';
@@ -12,10 +15,10 @@ const Row = styled.div<{ $selected: boolean }>`
   gap: 12px;
   align-items: center;
   padding: 8px 12px;
-  border-top: 1px solid ${({ theme }) => theme.token.colorBorderSecondary};
-  background: ${({ $selected, theme }) => ($selected ? theme.token.colorFillSecondary : 'transparent')};
+  border-top: 1px solid ${COLOR.line};
+  background: ${({ $selected }) => ($selected ? COLOR.panelActive : 'transparent')};
   cursor: pointer;
-  &:hover { background: ${({ theme }) => theme.token.colorFillTertiary}; }
+  &:hover { background: ${({ $selected }) => ($selected ? COLOR.panelActive : COLOR.panelRaised)}; }
   @media (max-width: 900px) {
     grid-template-columns: auto auto minmax(0, 1fr);
   }
@@ -36,14 +39,14 @@ const Type = styled.strong`
   word-break: break-word;
 `;
 const Muted = styled.span`
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.muted};
   font-size: 12px;
   word-break: break-word;
 `;
 const Counts = styled.div`
   display: grid;
   min-width: 90px;
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.muted};
   font-size: 12px;
   text-align: right;
   @media (max-width: 900px) { display: none; }
@@ -52,18 +55,6 @@ const Action = styled.div`
   display: flex;
   justify-content: flex-end;
   min-width: 130px;
-`;
-const Running = styled.button`
-  border: 0;
-  background: transparent;
-  color: ${({ theme }) => theme.token.cyan};
-  cursor: pointer;
-`;
-const Done = styled.a`
-  color: ${({ theme }) => theme.token.purple};
-`;
-const DoneButton = styled(Running)`
-  color: ${({ theme }) => theme.token.purple};
 `;
 const SparkWrap = styled.div`
   @media (max-width: 900px) { display: none; }
@@ -93,30 +84,34 @@ const RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkil
   if (run?.state === 'running') {
     const open = () => ctx.openRun?.(run.id);
     return (
-      <Running
-        type="button"
+      <Button
+        kind="text"
+        size="small"
         disabled={!ctx.openRun}
         title={run.title}
         onClick={open}
-      >● {run.title.slice(0, 24)} →</Running>
+      ><StatusDot tone="running">{run.title.slice(0, 24)} →</StatusDot></Button>
     );
   }
   if (run?.state === 'done') {
     const label = `✓ ${run.title.slice(0, 18)}${run.prUrl ? ' · PR' : ''} →`;
     if (run.prUrl) return (
-      <Done
+      <Button
+        kind="link"
+        size="small"
         href={run.prUrl}
         target="_blank"
         rel="noreferrer"
-      >{label}</Done>
+      >{label}</Button>
     );
     const open = () => ctx.openRun?.(run.id);
     return (
-      <DoneButton
-        type="button"
+      <Button
+        kind="text"
+        size="small"
         disabled={!ctx.openRun}
         onClick={open}
-      >{label}</DoneButton>
+      >{label}</Button>
     );
   }
   const canSkill = !!ctx.startTask;
@@ -127,7 +122,7 @@ const RowAction = ({ ctx, issue, run, skills, defaultSkill, busy, onTask, onSkil
       <Tooltip title={ctx.newTask || (defaultSkill && canSkill) ? undefined : 'Starting a task needs a newer Agent Crew'}>
         <Button
           size="small"
-          loading={busy}
+          busy={busy}
           disabled={!ctx.newTask && !(defaultSkill && canSkill)}
           onClick={main}
         >
@@ -190,7 +185,7 @@ export const SentryRow = ({ ctx, issue, selected, checked, run, skills, defaultS
           <Muted>{issue.shortId}</Muted>
           {issue.culprit && <Muted>{issue.culprit}</Muted>}
           <IssueFlags issue={issue} />
-          {issue.level === 'fatal' && <Chip>fatal</Chip>}
+          {issue.level === 'fatal' && <Chip tone="violet">fatal</Chip>}
         </Line>
       </Main>
       <SparkWrap><Spark

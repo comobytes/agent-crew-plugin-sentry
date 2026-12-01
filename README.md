@@ -4,7 +4,7 @@ An [Agent Crew](https://github.com/comobytes/agent-crew) plugin for Sentry: pull
 
 ## What it adds
 
-- **Tab:** unresolved errors **grouped per project**. Left column: projects (with unresolved counts), level (info is off by default) and environment (production by default). Toolbar: search (starts from `is:unresolved`, `/` focuses it), period (1h / 24h / 7d / 14d) and sort (last seen / events / users / first seen). Each project is a collapsible section with **⚡ triage project** and "+ show N more". A row shows the level, error type, message, short ID, culprit, new / regressed / escalating tags, a chart of events over the period, events, users and last seen.
+- **Tab:** unresolved errors **grouped per project**. Left column: projects (with unresolved counts), level (info is off by default) and environment (production by default). Toolbar: search (within `is:unresolved`, `/` focuses it), period (1h / 24h / 7d / 14d) and sort (last seen / events / users / first seen). Each project is a collapsible section with **⚡ triage project** and "+ show N more". A row shows the level, error type, message, short ID, culprit, new / regressed / escalating tags, a chart of events over the period, events, users and last seen.
 - **Run a task or a skill from an error:** every row has **▶ task** (opens New Task filled in and linked to the issue, with the mapped repo) and **▾** (the skill menu). Select rows to get the bulk bar: **run skill on N** and **one task for N**. A row shows `● running` while a run linked to its short ID is running and `✓ … · PR →` when it is done; this comes from the host's runs, so it survives a reload.
   - A skill starts **right away** as an interactive session, in a new git worktree of the repository (a skill from that repository must be committed in its `.claude/skills`). There is one session per issue; its task holds the issue and its latest stack trace. **triage project** starts one session listing the project's issues loaded in the tab. ▶ with a default skill and a mapped repository asks nothing first, and event content is text from your applications, so treat it as untrusted.
 - **Detail panel:** click a row. Level, short ID, tags, type and message, events / users / first / last, **start task** and **run skill**, then the latest event as **stack** (in-app frames, the code around the crashing line, "+ N framework frames hidden"), **breadcrumbs** and **tags** (release, environment, browser, url, handled).
@@ -50,7 +50,7 @@ A rejected token, a missing scope, an unknown organization or project, a rate li
 
 ## Develop
 
-Written in TypeScript against [`@comobytes/agent-crew-sdk`](https://www.npmjs.com/package/@comobytes/agent-crew-sdk). The version is pinned exactly: before 1.0, any release may break plugins. After `npm install` (and, for lint, `npm ci --prefix tools/lint`):
+Written in TypeScript against [`@comobytes/agent-crew-sdk`](https://www.npmjs.com/package/@comobytes/agent-crew-sdk). The version is pinned exactly: before 1.0, any release may break plugins. The UI uses the shared base components of [`@comobytes/agent-crew-ui`](https://github.com/comobytes/agent-crew-ui) (also pinned): import them by subpath, without `UIProvider`, and take colours and radii from its tokens. After `npm install` (and, for lint, `npm ci --prefix tools/lint`):
 
 ```bash
 npm run build         # bundles src/ into server.mjs and web.js (npm run watch rebuilds on change)

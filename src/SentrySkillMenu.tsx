@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Dropdown, Input, Tooltip } from 'antd';
 import styled from 'styled-components';
+import { COLOR, RADIUS } from '@comobytes/agent-crew-ui/theme/tokens';
 import type { SkillInfo } from './sentry.host';
 import { splitSkills } from './sentry.view';
 
@@ -9,35 +10,35 @@ const OTHER_SHOWN = 6;
 const Panel = styled.div`
   width: 280px;
   padding: 8px;
-  border: 1px solid ${({ theme }) => theme.token.colorBorder};
-  border-radius: ${({ theme }) => theme.token.borderRadius}px;
-  background: ${({ theme }) => theme.token.colorBgElevated};
+  border: 1px solid ${COLOR.line};
+  border-radius: ${RADIUS.card};
+  background: ${COLOR.panel};
 `;
 const Heading = styled.div`
   margin: 8px 0 2px;
-  color: ${({ theme }) => theme.token.colorTextTertiary};
+  color: ${COLOR.muted};
   font-size: 11px;
-  text-transform: uppercase;
 `;
 const Item = styled.button`
   display: block;
   width: 100%;
-  padding: 4px 6px;
+  padding: 6px 8px;
   border: 0;
-  border-radius: ${({ theme }) => theme.token.borderRadiusSM}px;
+  border-radius: ${RADIUS.control};
   background: transparent;
-  color: ${({ theme }) => theme.token.colorText};
+  color: ${COLOR.text};
+  font: inherit;
   text-align: left;
   cursor: pointer;
-  &:hover { background: ${({ theme }) => theme.token.colorFillSecondary}; }
+  &:hover { background: ${COLOR.panelActive}; }
 `;
 const Hint = styled.div`
   margin-top: 8px;
-  color: ${({ theme }) => theme.token.colorTextTertiary};
+  color: ${COLOR.muted};
   font-size: 12px;
 `;
 const More = styled(Item)`
-  color: ${({ theme }) => theme.token.colorTextSecondary};
+  color: ${COLOR.text2};
 `;
 
 type SkillListProps = { skills: SkillInfo[]; onPick: (name: string) => void };
