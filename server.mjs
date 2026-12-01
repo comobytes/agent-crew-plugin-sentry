@@ -148,7 +148,12 @@ var toNextCursorFromLink = (link) => {
 var fromRawProjectToProject = (v) => {
   const r = isRaw(v) ? v : {};
   const slug = str(r.slug);
-  return { slug, name: str(r.name) || slug, ...str(r.platform) ? { platform: str(r.platform) } : {} };
+  return {
+    slug,
+    name: str(r.name) || slug,
+    ...str(r.platform) ? { platform: str(r.platform) } : {},
+    ...Array.isArray(r.environments) ? { environments: r.environments.map(str).filter(Boolean) } : {}
+  };
 };
 var fromRawStatsToStats = (v) => {
   if (!isRaw(v)) return { key: "", values: [] };

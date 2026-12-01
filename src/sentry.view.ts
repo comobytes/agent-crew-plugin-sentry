@@ -12,6 +12,17 @@ export const ROWS_SHOWN = 5;
 const PRODUCTION_NAMES = ['production', 'prod'];
 export const toDefaultEnvironments = (all: string[]): string[] => all.filter((e) => PRODUCTION_NAMES.includes(e.toLowerCase()));
 
+/**
+ * The environments of the projects picked (of all the projects when none is), in the order of `all`. All of them while
+ * the projects are unknown, or when Sentry did not say which ones a project has: better too many than a missing one.
+ */
+export const toApplicableEnvironments = (all: string[], projects: { slug: string; environments?: string[] }[], picked: string[]): string[] => {
+  const relevant = projects.filter((p) => !picked.length || picked.includes(p.slug));
+  if (!relevant.length || relevant.some((p) => !p.environments)) return all;
+  const seen = new Set(relevant.flatMap((p) => p.environments ?? []));
+  return all.filter((e) => seen.has(e));
+};
+
 /** Adds or removes one value of a multi-select filter. */
 export const toToggled = (picked: string[], value: string): string[] => (picked.includes(value) ? picked.filter((p) => p !== value) : [...picked, value]);
 
@@ -24,7 +35,8 @@ export const countLevels = (issues: SentryIssue[]): Record<string, number> => {
 /** A level the filter does not list (debug, sample) follows "info". */
 const toFilterLevel = (level: string) => ((LEVELS as readonly string[]).includes(level) ? level : 'info');
 
-export const filterByLevels = (issues: SentryIssue[], levels: string[]): SentryIssue[] => issues.filter((i) => levels.includes(toFilterLevel(i.level)));
+/** No level picked means all of them, like the other filters. */
+export const filterByLevels = (issues: SentryIssue[], levels: string[]): SentryIssue[] => (levels.length ? issues.filter((i) => levels.includes(toFilterLevel(i.level))) : issues);
 
 export type ProjectGroup = { slug: string; name: string; platform?: string; issues: SentryIssue[] };
 

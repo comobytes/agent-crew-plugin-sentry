@@ -6,7 +6,7 @@ import type { SentryIssue } from './sentry.types';
 
 const LEVEL_TONE: Record<string, ChipTone> = { fatal: 'violet', error: 'red', warning: 'amber', info: 'blue' };
 
-const toLevelTone = (level: string): ChipTone => LEVEL_TONE[level] ?? 'muted';
+export const toLevelTone = (level: string): ChipTone => LEVEL_TONE[level] ?? 'muted';
 
 type LevelTagProps = { level: string };
 

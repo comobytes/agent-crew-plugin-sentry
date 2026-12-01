@@ -1,5 +1,6 @@
 /** `platform` and `unresolved` are only known when the organization's project list was read. */
-export type SentryProject = { slug: string; name: string; platform?: string; unresolved?: number };
+/** `environments` are the ones seen in the project's events; it is missing when Sentry did not say. */
+export type SentryProject = { slug: string; name: string; platform?: string; environments?: string[]; unresolved?: number };
 
 /** One issue (a group of events), as the tab shows it. `id` is Sentry's numeric id, `shortId` e.g. WEB-4K2. */
 export type SentryIssue = {

@@ -1,8 +1,8 @@
-import { Checkbox } from 'antd';
 import styled from 'styled-components';
 import { CHIP_TONES, type ChipTone } from '@comobytes/agent-crew-ui/Chip';
 import { SectionTitle } from '@comobytes/agent-crew-ui/SectionTitle';
 import { COLOR } from '@comobytes/agent-crew-ui/theme/tokens';
+import { toLevelTone } from './SentryBits';
 import { TogglePills } from './SentryTogglePills';
 import { countLevels, LEVELS, toToggled } from './sentry.view';
 import type { SentryIssue, SentryProject } from './sentry.types';
@@ -25,16 +25,6 @@ const Side = styled.aside`
 const Title = styled.div`
   margin-bottom: 8px;
 `;
-const Count = styled.span`
-  margin-left: auto;
-  color: ${COLOR.muted};
-  font-size: 12px;
-`;
-const LevelRow = styled.div`
-  display: flex;
-  gap: 8px;
-  align-items: center;
-`;
 const Hint = styled.div`
   padding: 4px 10px 0;
   color: ${COLOR.muted};
@@ -45,6 +35,7 @@ export type SentrySidebarProps = {
   projects: SentryProject[];
   /** The slugs picked; none means all projects. */
   picked: string[];
+  /** The levels picked; none means all of them. */
   levels: string[];
   /** The issues loaded before the level filter, for the counts. */
   issues: SentryIssue[];
@@ -60,7 +51,17 @@ export type SentrySidebarProps = {
 export const SentrySidebar = ({ projects, picked, levels, issues, pickedEnvironments, environments, onProjects, onLevels, onEnvironments }: SentrySidebarProps) => {
   const counts = countLevels(issues);
   const total = projects.reduce((n, p) => n + (p.unresolved ?? 0), 0);
-  const toggle = (level: string, on: boolean) => onLevels(on ? [...levels, level] : levels.filter((l) => l !== level));
+  const levelPills = [
+    { key: '', label: 'all levels', on: !levels.length, onSelect: () => onLevels([]) },
+    ...LEVELS.map((l) => ({
+      key: l,
+      label: l,
+      count: counts[l] ?? 0,
+      on: levels.includes(l),
+      dot: CHIP_TONES[toLevelTone(l)].fg,
+      onSelect: () => onLevels(toToggled(levels, l)),
+    })),
+  ];
   const projectPills = [
     { key: '', label: 'all projects', count: total || undefined, on: !picked.length, onSelect: () => onProjects([]) },
     ...projects.map((p) => ({
@@ -88,15 +89,10 @@ export const SentrySidebar = ({ projects, picked, levels, issues, pickedEnvironm
       </div>
       <div>
         <Title><SectionTitle title="level" /></Title>
-        {LEVELS.map((l) => (
-          <LevelRow key={l}>
-            <Checkbox
-              checked={levels.includes(l)}
-              onChange={(e) => toggle(l, e.target.checked)}
-            >{l}</Checkbox>
-            <Count>{counts[l] ?? 0}</Count>
-          </LevelRow>
-        ))}
+        <TogglePills
+          label="Levels"
+          options={levelPills}
+        />
       </div>
       <div>
         <Title><SectionTitle title="environment" /></Title>
