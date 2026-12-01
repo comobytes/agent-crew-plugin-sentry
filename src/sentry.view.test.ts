@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { rawIssue } from './fixtures.testutil.js';
 import { fromRawIssueToIssue } from './sentry.mappers.js';
-import { countLevels, DEFAULT_LEVELS, filterByLevels, groupByProject, splitSkills, toFailureKind, toSparkPoints, toDefaultEnvironments, toToggled } from './sentry.view.js';
+import { countLevels, DEFAULT_LEVELS, filterByLevels, groupByProject, splitSkills, toFailureKind, toSparkPoints, toApplicableEnvironments, toDefaultEnvironments, toToggled } from './sentry.view.js';
 
 const issues = [
   fromRawIssueToIssue(rawIssue(1, { level: 'fatal' })),
@@ -15,6 +15,7 @@ test('levels: counts, and info (with debug) is off by default', () => {
   assert.deepEqual(countLevels(issues), { fatal: 1, info: 1, debug: 1, error: 1 });
   assert.deepEqual(filterByLevels(issues, DEFAULT_LEVELS).map((i) => i.shortId), ['WEB-1', 'WEB-4']);
   assert.deepEqual(filterByLevels(issues, ['info']).map((i) => i.shortId), ['WEB-2', 'WEB-3']);
+  assert.deepEqual(filterByLevels(issues, []), issues);
 });
 
 test('groupByProject follows the project order and drops empty projects unless asked', () => {
@@ -51,4 +52,14 @@ test('the tab starts on every environment that means production, however it is n
 test('a filter value is added or removed', () => {
   assert.deepEqual(toToggled(['a'], 'b'), ['a', 'b']);
   assert.deepEqual(toToggled(['a', 'b'], 'a'), ['b']);
+});
+
+test('only the environments of the picked projects are offered', () => {
+  const all = ['prod', 'production', 'qa', 'staging'];
+  const projects = [{ slug: 'web', environments: ['production', 'staging'] }, { slug: 'api', environments: ['prod'] }];
+  assert.deepEqual(toApplicableEnvironments(all, projects, ['api']), ['prod']);
+  assert.deepEqual(toApplicableEnvironments(all, projects, []), ['prod', 'production', 'staging']);
+  assert.deepEqual(toApplicableEnvironments(all, [], []), all);
+  assert.deepEqual(toApplicableEnvironments(all, [...projects, { slug: 'old' }], []), all);
+  assert.deepEqual(toApplicableEnvironments(all, [...projects, { slug: 'old' }], ['web']), ['production', 'staging']);
 });

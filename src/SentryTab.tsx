@@ -22,7 +22,7 @@ import { FALLBACK_SKILLS, type SentryCtx, type SkillInfo } from './sentry.host';
 import { toDraftFromIssue, toDraftFromIssues, toSkillOptions, toSkillTaskFromIssue, toTriageTaskFromProject } from './sentry.mappers';
 import { readDefaultSkill, writeDefaultSkill } from './sentry.prefs';
 import type { SentryEnvironmentsResult, SentryIssue, SentryIssueResult, SentryListResult, SentryProject, SentryProjectsResult, SentryRunsResult, SentryRunState, SentryStatus } from './sentry.types';
-import { DEFAULT_LEVELS, filterByLevels, groupByProject, PERIOD_OPTIONS, ROWS_SHOWN, SORT_OPTIONS, toDefaultEnvironments, toRepoForProject } from './sentry.view';
+import { DEFAULT_LEVELS, filterByLevels, groupByProject, PERIOD_OPTIONS, ROWS_SHOWN, SORT_OPTIONS, toApplicableEnvironments, toDefaultEnvironments, toRepoForProject } from './sentry.view';
 
 const MORE_ROWS = 20;
 const TRIAGE_SKILL = 'sentry-daily-triage';
@@ -148,7 +148,12 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   const searchRef = useRef<InputRef>(null);
   const toast = useToast();
 
-  const filters = useMemo(() => ({ q, environments: pickedEnvironments, period, sort }), [q, pickedEnvironments, period, sort]);
+  const applicable = toApplicableEnvironments(environments, projects, pickedProjects);
+  // A pick that none of the picked projects has is left out, but remembered for when its project is picked again.
+  // Kept as text, so the list is only asked again when the environments really change.
+  const activeKey = JSON.stringify(pickedEnvironments.filter((e) => applicable.includes(e)));
+  const activeEnvironments = useMemo(() => JSON.parse(activeKey) as string[], [activeKey]);
+  const filters = useMemo(() => ({ q, environments: activeEnvironments, period, sort }), [q, activeEnvironments, period, sort]);
   const ready = !!status?.configured;
 
   const load = useCallback(async () => {
@@ -194,7 +199,9 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
   // Counts are optional decoration: if they fail, the issue list shows the same problem.
   useEffect(() => {
     if (!ready || !envReady) return;
-    ctx.api<SentryProjectsResult>(`/projects?${toParams(filters)}`).then((r) => setProjects(r.projects)).catch(() => setProjects([]));
+    ctx.api<SentryProjectsResult>(`/projects?${toParams(filters)}`)
+      .then((r) => setProjects(r.projects))
+      .catch(() => setProjects((cur) => cur.map((p) => ({ ...p, unresolved: undefined }))));
   }, [ready, envReady, ctx, filters]);
 
   const filtered = useMemo(() => filterByLevels(issues, levels), [issues, levels]);
@@ -366,8 +373,8 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
           picked={pickedProjects}
           levels={levels}
           issues={issues}
-          pickedEnvironments={pickedEnvironments}
-          environments={environments}
+          pickedEnvironments={activeEnvironments}
+          environments={applicable}
           onProjects={setPickedProjects}
           onLevels={setLevels}
           onEnvironments={setPickedEnvironments}
@@ -464,7 +471,7 @@ export const SentryTab = ({ ctx: baseCtx }: SentryTabProps) => {
               <SentryGroup
                 key={g.slug}
                 group={g}
-                environment={pickedEnvironments.join(', ')}
+                environment={activeEnvironments.join(', ')}
                 hits={total}
                 open={!closed.includes(g.slug)}
                 hidden={Math.max(0, total - rows.length)}

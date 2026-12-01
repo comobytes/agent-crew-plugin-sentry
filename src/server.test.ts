@@ -57,6 +57,13 @@ test('/projects adds the unresolved count of each project for the same filters',
   assert.deepEqual(await b.call('GET /projects'), { projects: [{ slug: 'api', name: 'API' }, { slug: 'web', name: 'Web', unresolved: 12 }], truncated: false });
 });
 
+test('/projects says which environments each project has, when Sentry does', async () => {
+  const { call } = setup(SETTINGS, (path, q) => (path === '/api/0/organizations/acme/projects/'
+    ? [{ slug: 'web', name: 'Web', environments: ['production', 7] }, { slug: 'api', name: 'API' }] : answer(path, q)));
+  const out = await call('GET /projects') as { projects: { slug: string; environments?: string[] }[] };
+  assert.deepEqual(out.projects.map((p) => [p.slug, p.environments]), [['api', undefined], ['web', ['production']]]);
+});
+
 test('/environments lists the organization environments once each', async () => {
   const { call } = setup(SETTINGS, (path) => (path === '/api/0/organizations/acme/environments/' ? [{ name: 'staging' }, { name: 'production' }, { name: 'staging' }, 7] : answer(path, {})));
   assert.deepEqual(await call('GET /environments'), { environments: ['production', 'staging'] });

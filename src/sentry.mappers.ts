@@ -175,7 +175,10 @@ export const toNextCursorFromLink = (link: string | null): string | undefined =>
 const fromRawProjectToProject = (v: unknown): SentryProject => {
   const r = isRaw(v) ? v : {};
   const slug = str(r.slug);
-  return { slug, name: str(r.name) || slug, ...(str(r.platform) ? { platform: str(r.platform) } : {}) };
+  return {
+    slug, name: str(r.name) || slug, ...(str(r.platform) ? { platform: str(r.platform) } : {}),
+    ...(Array.isArray(r.environments) ? { environments: r.environments.map(str).filter(Boolean) } : {}),
+  };
 };
 
 /** `[[ts, n], …]` of the first period Sentry sent → the counts. */
